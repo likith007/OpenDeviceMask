@@ -265,7 +265,7 @@ object Randomizer {
             "AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 " +
             // Real WebView UAs carry a 4-part Chrome version with a nonzero
             // build number; "X.0.0.0" is itself a detection fingerprint.
-            "Chrome/${device.chromeMajor}.${rng.nextInt(5000, 7000)}.${rng.nextInt(150, 400)}.${rng.nextInt(10, 200)} Mobile Safari/537.36"
+            "Chrome/${device.chromeMajor}.${5000 + rng.nextInt(2000)}.${150 + rng.nextInt(250)}.${10 + rng.nextInt(190)} Mobile Safari/537.36"
 
     fun isLuhnValid(digits: String): Boolean {
         if (digits.isEmpty() || !digits.all { it.isDigit() }) return false

@@ -48,8 +48,8 @@ class ConsistencyGuardTest {
         val off = profile.copy(values = profile.values + (FieldKey.IMEI to "bad"))
         val issuesOn = ConsistencyGuard.inspect(off)
         assertTrue(issuesOn.any { it.key == FieldKey.IMEI && it.isError })
-        val off = off.copy(disabledFields = off.disabledFields + FieldKey.IMEI)
-        val issues = ConsistencyGuard.inspect(off)
+        val off2 = off.copy(enabledFields = off.enabledFields - FieldKey.IMEI)
+        val issues = ConsistencyGuard.inspect(off2)
         assertTrue("Disabled field must not produce errors",
             issues.none { it.key == FieldKey.IMEI && it.isError })
     }

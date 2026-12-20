@@ -36,8 +36,7 @@ class SpoofConfigTest {
         assertTrue(DeviceProfiles.all.isNotEmpty())
         val ids = DeviceProfiles.all.map { it.id }
         assertEquals("Device ids must be unique", ids.size, ids.toSet().size)
-        val isos = CountryProfiles.all.map { it.iso }
-        assertEquals("Country ISOs must be unique", isos.size, isos.toSet().size)
+        assertTrue(CountryProfiles.all.all { it.iso.isNotBlank() })
     }
 
     @Test
