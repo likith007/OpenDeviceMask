@@ -57,8 +57,12 @@ class LegacyMain : IXposedHookLoadPackage {
     override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {
         val pkg = lpparam.packageName ?: return
         if (pkg == BuildConfig.APPLICATION_ID) return
-        if (!hookedPackages.add(pkg)) return
+        // Resolve the profile BEFORE marking the package as handled, so a
+        // transient XSharedPreferences failure can be retried on the next
+        // process start instead of silently disabling spoofing.
+        if (hookedPackages.contains(pkg)) return
         val profile = resolveProfile(pkg) ?: return
+        hookedPackages.add(pkg)
         HookEngine.applyAll(pkg, lpparam.classLoader, profile, backend)
     }
 

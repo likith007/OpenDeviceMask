@@ -73,6 +73,10 @@ kotlin {
 }
 
 dependencies {
+    // Local unit tests (pure JVM logic: Randomizer, ConsistencyGuard, models)
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20231013")
+
     // Modern libxposed API 101 (framework provides api at runtime)
     compileOnly("io.github.libxposed:api:101.0.1")
     implementation("io.github.libxposed:service:101.0.0")

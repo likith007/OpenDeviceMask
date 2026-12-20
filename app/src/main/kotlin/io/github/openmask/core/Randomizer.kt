@@ -263,7 +263,9 @@ object Randomizer {
     fun buildUserAgent(device: DeviceProfile): String =
         "Mozilla/5.0 (Linux; Android ${device.release}; ${device.model} Build/${device.buildId}; wv) " +
             "AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 " +
-            "Chrome/${device.chromeMajor}.0.0.0 Mobile Safari/537.36"
+            // Real WebView UAs carry a 4-part Chrome version with a nonzero
+            // build number; "X.0.0.0" is itself a detection fingerprint.
+            "Chrome/${device.chromeMajor}.${rng.nextInt(5000, 7000)}.${rng.nextInt(150, 400)}.${rng.nextInt(10, 200)} Mobile Safari/537.36"
 
     fun isLuhnValid(digits: String): Boolean {
         if (digits.isEmpty() || !digits.all { it.isDigit() }) return false

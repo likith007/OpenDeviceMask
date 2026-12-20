@@ -1,8 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Lists installed target apps in the Scope Manager -->
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- Optional third-party widget-host control permission; holders may
+         broadcast ACTION_WIDGET_RANDOMIZE. Not granted to anyone by default. -->
+    <permission
+        android:name="io.github.openmask.permission.CONTROL_WIDGET"
+        android:label="Control OpenDeviceMask widget"
+        android:protectionLevel="signature" />
+
+    <!--
+        OpenDeviceMask is an Xposed/LSPosed module distributed on GitHub, not Google
+        Play. Its Apps scope manager must list ALL installed apps (AppsFragment calls
+        PackageManager.getInstalledApplications) so the user can pick arbitrary spoof
+        targets; a <queries> allowlist cannot enumerate arbitrary user-chosen targets.
+        QUERY_ALL_PACKAGES is essential to the core feature, hence the narrow lint
+        suppression below. NOTE: this only satisfies Android lint - Google Play's
+        package visibility policy is separate and is not approved by this annotation
+        (the app is not distributed via Play).
+    -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
     <!-- Requested at runtime only when user enables the Floating Pill shortcut -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
@@ -61,8 +80,12 @@
             android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="io.github.openmask.ACTION_WIDGET_RANDOMIZE" />
             </intent-filter>
+            <!--
+                Internal action, not declared in an exported intent-filter:
+                onReceive() verifies every caller (see MaskWidgetProvider.onReceive).
+                Declaring it here would re-expose it to any installed app.
+            -->
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_mask_info" />

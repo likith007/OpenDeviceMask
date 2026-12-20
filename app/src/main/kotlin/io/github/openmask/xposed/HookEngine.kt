@@ -356,10 +356,22 @@ object HookEngine {
         val drmHex = profile.activeValue(FieldKey.DRM_ID) ?: return false
         val bytes = Randomizer.hexToBytes(drmHex) ?: return false
         val method = findMethod(MediaDrm::class.java, "getPropertyByteArray", String::class.java) ?: return false
-        return hookOnce(method, backend) { call ->
+        var hooked = hookOnce(method, backend) { call ->
             if (call.args.firstOrNull() == MediaDrm.PROPERTY_DEVICE_UNIQUE_ID) bytes.copyOf() else call.proceed()
         }
+        // Some apps/detectors read the unique ID via the String overload;
+        // hook both so the real Widevine ID is never leaked.
+        val stringMethod = findMethod(MediaDrm::class.java, "getPropertyString", String::class.java)
+        if (stringMethod != null) {
+            if (hookOnce(stringMethod, backend) { call ->
+                if (call.args.firstOrNull() == MediaDrm.PROPERTY_DEVICE_UNIQUE_ID) bytes.toHex() else call.proceed()
+            }) hooked = true
+        }
+        return hooked
     }
+
+    private fun ByteArray.toHex(): String =
+        joinToString("") { "%02x".format(it) }
 
     private fun hookLocale(profile: SpoofProfile, backend: HookBackend): Boolean {
         val tag = profile.activeValue(FieldKey.LOCALE) ?: return false
@@ -433,8 +445,15 @@ object HookEngine {
     ): Boolean {
         val sig = "${method.declaringClass.name}#${method.name}(${method.parameterTypes.joinToString(",") { it.name }})"
         if (!hookedSignatures.add(sig)) return false
-        backend.hookMethod(method, interceptor)
-        return true
+        return try {
+            backend.hookMethod(method, interceptor)
+            true
+        } catch (t: Throwable) {
+            // Registration failed: allow a later retry of the same method
+            // instead of leaving it permanently marked as hooked.
+            hookedSignatures.remove(sig)
+            false
+        }
     }
 
     private fun setStaticStringField(clazz: Class<*>, name: String, value: String): Boolean {

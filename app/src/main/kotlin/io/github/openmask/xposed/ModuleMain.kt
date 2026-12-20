@@ -67,9 +67,13 @@ class ModuleMain : XposedModule() {
     override fun onPackageReady(param: XposedModuleInterface.PackageReadyParam) {
         val pkg = param.packageName
         if (pkg == BuildConfig.APPLICATION_ID) return
-        if (!readyPackages.add(pkg)) return
+        // Only claim the package once a profile was resolved AND hooks were
+        // attempted, so a transient config/prefs failure can be retried on a
+        // later callback instead of skipping spoofing for this process forever.
+        if (readyPackages.contains(pkg)) return
         val profile = resolveProfile(pkg) ?: return
         val needEarly = !loadedPackages.contains(pkg)
+        readyPackages.add(pkg)
         HookEngine.applyAll(pkg, param.classLoader, profile, backend, applyEarlyBuild = needEarly)
     }
 

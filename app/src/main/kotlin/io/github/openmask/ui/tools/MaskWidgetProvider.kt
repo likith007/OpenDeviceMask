@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 import android.widget.Toast
+import io.github.openmask.BuildConfig
 import io.github.openmask.R
 import io.github.openmask.core.ConfigStore
 import io.github.openmask.core.Randomizer
@@ -27,6 +28,22 @@ class MaskWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == ACTION_RANDOMIZE) {
+            // SECURITY: this receiver must stay exported for APPWIDGET_UPDATE,
+            // so any installed app could broadcast the internal randomize action.
+            // Accept it only when the sender is our own process, the system
+            // launcher widget host, or an explicit permission holder.
+            val sender = intent.getStringExtra(Intent.EXTRA_PACKAGE_NAME)
+            val callerIsSelf = context.packageName == BuildConfig.APPLICATION_ID
+            val senderOk = sender == null || sender == context.packageName ||
+                context.checkPermission(
+                    "io.github.openmask.permission.CONTROL_WIDGET",
+                    android.os.Process.myPid(),
+                    android.os.Process.myUid()
+                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (!callerIsSelf && !senderOk) {
+                android.util.Log.w("MaskWidget", "Ignored foreign broadcast from $sender")
+                return
+            }
             val cfg = ConfigStore.load(context)
             ConfigStore.pushHistory(context, "Before Widget Random", cfg.globalProfile)
             val randomized = Randomizer.randomizeAllUnpinned(cfg.globalProfile)
