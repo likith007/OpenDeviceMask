@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenDeviceMask</string>
+    <string name="module_description">Open-source, display-only device, region, carrier, and eSIM spoofing module (no ads, no trackers).</string>
+    <string name="qs_tile_label">DeviceMask</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_identity">Identity</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_tools">Tools</string>
+</resources>

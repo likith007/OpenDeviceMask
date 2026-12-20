@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Shield frame -->
+    <path
+        android:fillColor="#2EE5B8"
+        android:pathData="M54,28 L74,36 L74,54 C74,66.5 65.2,75.6 54,80 C42.8,75.6 34,66.5 34,54 L34,36 Z" />
+    <!-- Inner dark shield well -->
+    <path
+        android:fillColor="#0D141C"
+        android:pathData="M54,32.5 L69.8,38.8 L69.8,53.8 C69.8,63.9 62.9,71.4 54,75.1 C45.1,71.4 38.2,63.9 38.2,53.8 L38.2,38.8 Z" />
+    <!-- Mask visor -->
+    <path
+        android:fillColor="#2EE5B8"
+        android:pathData="M44,48 L64,48 C66.2,48 68,49.8 68,52 C68,54.2 66.2,56 64,56 L59.4,56 C57.8,56 56.4,55 55.8,53.6 L55.1,52 C54.7,51.1 53.3,51.1 52.9,52 L52.2,53.6 C51.6,55 50.2,56 48.6,56 L44,56 C41.8,56 40,54.2 40,52 C40,49.8 41.8,48 44,48 Z" />
+    <!-- Telemetry bar -->
+    <path
+        android:pathData="M46,63.5 L62,63.5"
+        android:strokeColor="#7C93FF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+</vector>

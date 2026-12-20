@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.OpenDeviceMask.Obsidian" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+        <item name="android:colorBackground">@color/obsidian_bg</item>
+        <item name="colorOnBackground">@color/obsidian_on_surface</item>
+        <item name="colorSurface">@color/obsidian_bg</item>
+        <item name="colorSurfaceVariant">@color/obsidian_surface_high</item>
+        <item name="colorSurfaceContainerLowest">@color/obsidian_bg</item>
+        <item name="colorSurfaceContainerLow">@color/obsidian_surface_low</item>
+        <item name="colorSurfaceContainer">@color/obsidian_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/obsidian_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/obsidian_surface_highest</item>
+        <item name="colorOutline">@color/obsidian_outline</item>
+        <item name="colorOutlineVariant">@color/obsidian_outline_variant</item>
+        <item name="colorPrimary">@color/obsidian_primary</item>
+        <item name="colorOnPrimary">@color/obsidian_on_primary</item>
+        <item name="colorPrimaryContainer">@color/obsidian_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/obsidian_on_primary_container</item>
+        <item name="colorSecondary">@color/obsidian_secondary</item>
+        <item name="colorOnSecondary">@color/obsidian_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/obsidian_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/obsidian_on_secondary_container</item>
+        <item name="colorOnSurface">@color/obsidian_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/obsidian_on_surface_variant</item>
+        <item name="colorError">@color/obsidian_error</item>
+        <item name="colorOnError">@color/obsidian_on_error</item>
+        <item name="colorErrorContainer">@color/obsidian_error_container</item>
+        <item name="colorOnErrorContainer">@color/obsidian_on_error_container</item>
+    </style>
+
+    <style name="Theme.OpenDeviceMask.ImperialGold" parent="Theme.OpenDeviceMask.Obsidian">
+        <item name="android:colorBackground">@color/gold_bg</item>
+        <item name="colorSurface">@color/gold_bg</item>
+        <item name="colorSurfaceVariant">@color/gold_surface_high</item>
+        <item name="colorSurfaceContainerLowest">@color/gold_bg</item>
+        <item name="colorSurfaceContainerLow">@color/gold_surface_low</item>
+        <item name="colorSurfaceContainer">@color/gold_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/gold_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/gold_surface_highest</item>
+        <item name="colorOutline">@color/gold_outline</item>
+        <item name="colorOutlineVariant">@color/gold_outline_variant</item>
+        <item name="colorPrimary">@color/gold_primary</item>
+        <item name="colorOnPrimary">@color/gold_on_primary</item>
+        <item name="colorPrimaryContainer">@color/gold_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/gold_on_primary_container</item>
+        <item name="colorSecondary">@color/gold_secondary</item>
+        <item name="colorOnSecondary">@color/gold_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/gold_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/gold_on_secondary_container</item>
+    </style>
+
+    <style name="Theme.OpenDeviceMask.Sapphire" parent="Theme.OpenDeviceMask.Obsidian">
+        <item name="android:colorBackground">@color/sapphire_bg</item>
+        <item name="colorSurface">@color/sapphire_bg</item>
+        <item name="colorSurfaceVariant">@color/sapphire_surface_high</item>
+        <item name="colorSurfaceContainerLowest">@color/sapphire_bg</item>
+        <item name="colorSurfaceContainerLow">@color/sapphire_surface_low</item>
+        <item name="colorSurfaceContainer">@color/sapphire_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/sapphire_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/sapphire_surface_highest</item>
+        <item name="colorOutline">@color/sapphire_outline</item>
+        <item name="colorOutlineVariant">@color/sapphire_outline_variant</item>
+        <item name="colorPrimary">@color/sapphire_primary</item>
+        <item name="colorOnPrimary">@color/sapphire_on_primary</item>
+        <item name="colorPrimaryContainer">@color/sapphire_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/sapphire_on_primary_container</item>
+        <item name="colorSecondary">@color/sapphire_secondary</item>
+        <item name="colorOnSecondary">@color/sapphire_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/sapphire_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/sapphire_on_secondary_container</item>
+    </style>
+
+    <style name="Theme.OpenDeviceMask.Emerald" parent="Theme.OpenDeviceMask.Obsidian">
+        <item name="android:colorBackground">@color/emerald_bg</item>
+        <item name="colorSurface">@color/emerald_bg</item>
+        <item name="colorSurfaceVariant">@color/emerald_surface_high</item>
+        <item name="colorSurfaceContainerLowest">@color/emerald_bg</item>
+        <item name="colorSurfaceContainerLow">@color/emerald_surface_low</item>
+        <item name="colorSurfaceContainer">@color/emerald_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/emerald_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/emerald_surface_highest</item>
+        <item name="colorOutline">@color/emerald_outline</item>
+        <item name="colorOutlineVariant">@color/emerald_outline_variant</item>
+        <item name="colorPrimary">@color/emerald_primary</item>
+        <item name="colorOnPrimary">@color/emerald_on_primary</item>
+        <item name="colorPrimaryContainer">@color/emerald_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/emerald_on_primary_container</item>
+        <item name="colorSecondary">@color/emerald_secondary</item>
+        <item name="colorOnSecondary">@color/emerald_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/emerald_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/emerald_on_secondary_container</item>
+    </style>
+
+    <style name="Theme.OpenDeviceMask.Amethyst" parent="Theme.OpenDeviceMask.Obsidian">
+        <item name="android:colorBackground">@color/amethyst_bg</item>
+        <item name="colorSurface">@color/amethyst_bg</item>
+        <item name="colorSurfaceVariant">@color/amethyst_surface_high</item>
+        <item name="colorSurfaceContainerLowest">@color/amethyst_bg</item>
+        <item name="colorSurfaceContainerLow">@color/amethyst_surface_low</item>
+        <item name="colorSurfaceContainer">@color/amethyst_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/amethyst_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/amethyst_surface_highest</item>
+        <item name="colorOutline">@color/amethyst_outline</item>
+        <item name="colorOutlineVariant">@color/amethyst_outline_variant</item>
+        <item name="colorPrimary">@color/amethyst_primary</item>
+        <item name="colorOnPrimary">@color/amethyst_on_primary</item>
+        <item name="colorPrimaryContainer">@color/amethyst_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/amethyst_on_primary_container</item>
+        <item name="colorSecondary">@color/amethyst_secondary</item>
+        <item name="colorOnSecondary">@color/amethyst_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/amethyst_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/amethyst_on_secondary_container</item>
+    </style>
+
+    <style name="Theme.OpenDeviceMask.Aurora" parent="Theme.OpenDeviceMask.Obsidian">
+        <item name="android:colorBackground">@color/aurora_bg</item>
+        <item name="colorSurface">@color/aurora_bg</item>
+        <item name="colorSurfaceVariant">@color/aurora_surface_high</item>
+        <item name="colorSurfaceContainerLowest">@color/aurora_bg</item>
+        <item name="colorSurfaceContainerLow">@color/aurora_surface_low</item>
+        <item name="colorSurfaceContainer">@color/aurora_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/aurora_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/aurora_surface_highest</item>
+        <item name="colorOutline">@color/aurora_outline</item>
+        <item name="colorOutlineVariant">@color/aurora_outline_variant</item>
+        <item name="colorPrimary">@color/aurora_primary</item>
+        <item name="colorOnPrimary">@color/aurora_on_primary</item>
+        <item name="colorPrimaryContainer">@color/aurora_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/aurora_on_primary_container</item>
+        <item name="colorSecondary">@color/aurora_secondary</item>
+        <item name="colorOnSecondary">@color/aurora_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/aurora_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/aurora_on_secondary_container</item>
+    </style>
+
+    <style name="Theme.OpenDeviceMask.Crimson" parent="Theme.OpenDeviceMask.Obsidian">
+        <item name="android:colorBackground">@color/crimson_bg</item>
+        <item name="colorSurface">@color/crimson_bg</item>
+        <item name="colorSurfaceVariant">@color/crimson_surface_high</item>
+        <item name="colorSurfaceContainerLowest">@color/crimson_bg</item>
+        <item name="colorSurfaceContainerLow">@color/crimson_surface_low</item>
+        <item name="colorSurfaceContainer">@color/crimson_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/crimson_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/crimson_surface_highest</item>
+        <item name="colorOutline">@color/crimson_outline</item>
+        <item name="colorOutlineVariant">@color/crimson_outline_variant</item>
+        <item name="colorPrimary">@color/crimson_primary</item>
+        <item name="colorOnPrimary">@color/crimson_on_primary</item>
+        <item name="colorPrimaryContainer">@color/crimson_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/crimson_on_primary_container</item>
+        <item name="colorSecondary">@color/crimson_secondary</item>
+        <item name="colorOnSecondary">@color/crimson_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/crimson_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/crimson_on_secondary_container</item>
+    </style>
+
+    <style name="Theme.OpenDeviceMask.Arctic" parent="Theme.OpenDeviceMask.Obsidian">
+        <item name="android:colorBackground">@color/arctic_bg</item>
+        <item name="colorSurface">@color/arctic_bg</item>
+        <item name="colorSurfaceVariant">@color/arctic_surface_high</item>
+        <item name="colorSurfaceContainerLowest">@color/arctic_bg</item>
+        <item name="colorSurfaceContainerLow">@color/arctic_surface_low</item>
+        <item name="colorSurfaceContainer">@color/arctic_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/arctic_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/arctic_surface_highest</item>
+        <item name="colorOutline">@color/arctic_outline</item>
+        <item name="colorOutlineVariant">@color/arctic_outline_variant</item>
+        <item name="colorPrimary">@color/arctic_primary</item>
+        <item name="colorOnPrimary">@color/arctic_on_primary</item>
+        <item name="colorPrimaryContainer">@color/arctic_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/arctic_on_primary_container</item>
+        <item name="colorSecondary">@color/arctic_secondary</item>
+        <item name="colorOnSecondary">@color/arctic_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/arctic_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/arctic_on_secondary_container</item>
+    </style>
+
+    <style name="Theme.OpenDeviceMask.Ember" parent="Theme.OpenDeviceMask.Obsidian">
+        <item name="android:colorBackground">@color/ember_bg</item>
+        <item name="colorSurface">@color/ember_bg</item>
+        <item name="colorSurfaceVariant">@color/ember_surface_high</item>
+        <item name="colorSurfaceContainerLowest">@color/ember_bg</item>
+        <item name="colorSurfaceContainerLow">@color/ember_surface_low</item>
+        <item name="colorSurfaceContainer">@color/ember_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/ember_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/ember_surface_highest</item>
+        <item name="colorOutline">@color/ember_outline</item>
+        <item name="colorOutlineVariant">@color/ember_outline_variant</item>
+        <item name="colorPrimary">@color/ember_primary</item>
+        <item name="colorOnPrimary">@color/ember_on_primary</item>
+        <item name="colorPrimaryContainer">@color/ember_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/ember_on_primary_container</item>
+        <item name="colorSecondary">@color/ember_secondary</item>
+        <item name="colorOnSecondary">@color/ember_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/ember_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/ember_on_secondary_container</item>
+    </style>
+
+    <style name="Theme.OpenDeviceMask.Daylight" parent="Theme.Material3Expressive.Light.NoActionBar">
+        <item name="android:colorBackground">@color/day_bg</item>
+        <item name="colorOnBackground">@color/day_on_surface</item>
+        <item name="colorSurface">@color/day_bg</item>
+        <item name="colorSurfaceVariant">@color/day_surface_high</item>
+        <item name="colorSurfaceContainerLowest">@color/day_surface</item>
+        <item name="colorSurfaceContainerLow">@color/day_surface_low</item>
+        <item name="colorSurfaceContainer">@color/day_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/day_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/day_surface_highest</item>
+        <item name="colorOutline">@color/day_outline</item>
+        <item name="colorOutlineVariant">@color/day_outline_variant</item>
+        <item name="colorPrimary">@color/day_primary</item>
+        <item name="colorOnPrimary">@color/day_on_primary</item>
+        <item name="colorPrimaryContainer">@color/day_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/day_on_primary_container</item>
+        <item name="colorSecondary">@color/day_secondary</item>
+        <item name="colorOnSecondary">@color/day_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/day_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/day_on_secondary_container</item>
+        <item name="colorOnSurface">@color/day_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/day_on_surface_variant</item>
+        <item name="colorError">@color/day_error</item>
+        <item name="colorOnError">@color/day_on_error</item>
+        <item name="colorErrorContainer">@color/day_error_container</item>
+        <item name="colorOnErrorContainer">@color/day_on_error_container</item>
+    </style>
+</resources>
