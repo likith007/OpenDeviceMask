@@ -30,6 +30,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -732,11 +733,31 @@ class AppsFragment : Fragment(), ConfigAware {
         private var scopeSet: Set<String> = emptySet()
 
         fun submit(data: List<AppEntry>, cfg: AppConfig, active: Boolean, scope: Set<String>) {
+            val oldItems = items
+            val oldConfig = config
+            val oldActive = xposedActive
+            val oldScope = scopeSet
             items = data
             config = cfg
             xposedActive = active
             scopeSet = scope
-            notifyDataSetChanged()
+            dispatchUpdatesFrom(oldItems)
+        }
+
+        private fun dispatchUpdatesFrom(oldItems: List<AppEntry>) {
+            val callback = object : DiffUtil.Callback() {
+                override fun getOldListSize(): Int = oldItems.size
+                override fun getNewListSize(): Int = items.size
+                override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+                    oldItems[oldItemPosition].packageName == items[newItemPosition].packageName
+                override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+                    val o = oldItems[oldItemPosition]
+                    val n = items[newItemPosition]
+                    return o.label == n.label && o.isSystem == n.isSystem
+                }
+            }
+            val result = DiffUtil.calculateDiff(callback)
+            result.dispatchUpdatesTo(this)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {

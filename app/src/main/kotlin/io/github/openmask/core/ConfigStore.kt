@@ -93,6 +93,8 @@ object ConfigStore {
         val stamped = config.copy(updatedAt = System.currentTimeMillis())
         val json = stamped.toJson().toString()
         val localOk = try {
+            // commit() keeps the synchronous success/failure result that
+            // SaveResult reports back to the UI.
             localPrefs(context).edit().putString(KEY_CONFIG_JSON, json).commit()
         } catch (_: Throwable) {
             false

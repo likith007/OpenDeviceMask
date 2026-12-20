@@ -1,5 +1,6 @@
 package io.github.openmask.ui.tools
 
+import android.annotation.SuppressLint
 import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Context
@@ -702,6 +703,8 @@ class ToolsFragment : Fragment(), ConfigAware {
         ).show()
     }
 
+    @SuppressLint("PrivateApi") // android.os.SystemProperties is read-only here
+    // (diagnostics self-test); reflection failure is caught and returns "".
     private fun readSysProp(key: String): String = try {
         val cls = Class.forName("android.os.SystemProperties")
         val m = cls.getMethod("get", String::class.java, String::class.java)
@@ -738,7 +741,9 @@ class ToolsFragment : Fragment(), ConfigAware {
         }
 
         val realAndroidId = try {
-            Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID).orEmpty()
+            // Display-only in the self-test panel; not used for identity decisions.
+        @SuppressLint("HardwareIds")
+        Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID).orEmpty()
         } catch (_: Throwable) {
             ""
         }

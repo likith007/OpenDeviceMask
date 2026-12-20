@@ -18,7 +18,6 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        instance = this
         deviceContext = createDeviceProtectedStorageContext()
         registerXposedListener()
     }
@@ -57,10 +56,6 @@ class App : Application() {
     }
 
     companion object {
-        @Volatile
-        lateinit var instance: App
-            private set
-
         @Volatile
         lateinit var deviceContext: Context
             private set
