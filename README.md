@@ -1,6 +1,6 @@
 # OpenDeviceMask
 
-Open-source Android Xposed/LSPosed device-identity spoofing module (v1.2.0 Royal Edition) built with Kotlin and Material 3 Expressive views.
+Open-source Android Xposed/LSPosed device-identity spoofing module (v1.2.1 Royal Edition) built with Kotlin and Material 3 Expressive views.
 
 ## Highlights
 - 78 device presets across 15 brands (including 12 POCO models)

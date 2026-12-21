@@ -1,6 +1,24 @@
 # Changelog
 
-## [Unreleased] — Quality & security audit
+## [1.2.1] - 2026-12-21 — Quality & security audit
+### Added
+- JVM unit tests (Randomizer Luhn/MAC/UA, ConsistencyGuard, SpoofConfig JSON)
+- Improved CI: tests + lint on main/PR/tags, APK + lint-report artifacts
+- Shared screen title/subtitle helpers for consistent fragment headers
+### Security
+- Widget randomize action sender-verified (no longer triggerable by foreign apps)
+- QUERY_ALL_PACKAGES documented with narrow lint suppression
+- Removed dead foregroundServiceType config from FloatingButtonService
+### Fixed
+- Retry-safe hook registration; profile resolved before package marked ready
+- Widevine unique ID hooked on both byte-array and string overloads
+- Realistic 4-part Chrome WebView UA build number
+- DiffUtil-based adapter updates (no full-list flicker)
+### Changed
+- Application ID renamed to io.github.likith007.opendevicemask
+  (fresh install required for existing users)
+
+## [Unreleased]
 ### Security
 - Widget internal randomize action removed from exported intent-filter;
   receiver now verifies the sender (own process or signature-level
