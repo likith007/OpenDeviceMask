@@ -111,17 +111,8 @@ class AppsFragment : Fragment(), ConfigAware {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
-        titleCol.addView(TextView(ctx).apply {
-            text = "Target Apps"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 23f)
-            setTextColor(ThemeHelper.onSurface(ctx))
-            setTypeface(typeface, Typeface.BOLD)
-        })
-        subtitleView = TextView(ctx).apply {
-            text = "Dual-tick in LSPosed/Vector & here"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.2f)
-            setTextColor(ThemeHelper.muted(ctx))
-        }
+        titleCol.addView(ThemeHelper.screenTitle(ctx, "Target Apps"))
+        subtitleView = ThemeHelper.screenSubtitle(ctx, "Dual-tick in LSPosed/Vector & here")
         titleCol.addView(subtitleView)
         header.addView(titleCol)
 

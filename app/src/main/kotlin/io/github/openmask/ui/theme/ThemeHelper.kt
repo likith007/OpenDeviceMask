@@ -314,6 +314,26 @@ object ThemeHelper {
             context.resources.displayMetrics
         ).toInt()
 
+    /**
+     * Shared screen title (23sp bold) used by every fragment header, so all
+     * screens render titles with identical size, weight and color.
+     */
+    fun screenTitle(context: Context, text: String): TextView =
+        TextView(context).apply {
+            this.text = text
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 23f)
+            setTextColor(onSurface(context))
+            setTypeface(typeface, Typeface.BOLD)
+        }
+
+    /** Shared screen subtitle (12sp muted) for fragment headers. */
+    fun screenSubtitle(context: Context, text: String): TextView =
+        TextView(context).apply {
+            this.text = text
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setTextColor(muted(context))
+        }
+
     fun color(context: Context, @AttrRes attr: Int, fallback: Int = Color.GRAY): Int =
         MaterialColors.getColor(context, attr, fallback)
 

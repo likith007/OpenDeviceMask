@@ -92,17 +92,8 @@ class DashboardFragment : Fragment(), ConfigAware {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
-        titleCol.addView(TextView(ctx).apply {
-            text = "OpenDeviceMask"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 23f)
-            setTextColor(ThemeHelper.onSurface(ctx))
-            setTypeface(typeface, Typeface.BOLD)
-        })
-        titleCol.addView(TextView(ctx).apply {
-            text = "${profile.name} • ${cfg.themeMode.label}"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.2f)
-            setTextColor(ThemeHelper.muted(ctx))
-        })
+        titleCol.addView(ThemeHelper.screenTitle(ctx, "OpenDeviceMask"))
+        titleCol.addView(ThemeHelper.screenSubtitle(ctx, "${profile.name} • ${cfg.themeMode.label}"))
         header.addView(titleCol)
 
         header.addView(

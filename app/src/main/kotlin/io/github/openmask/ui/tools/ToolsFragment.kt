@@ -176,17 +176,8 @@ class ToolsFragment : Fragment(), ConfigAware {
         val header = ThemeHelper.column(ctx, 0).apply {
             setPadding(0, ThemeHelper.dp(ctx, 4), 0, ThemeHelper.dp(ctx, 14))
         }
-        header.addView(TextView(ctx).apply {
-            text = "Tools"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 23f)
-            setTextColor(ThemeHelper.onSurface(ctx))
-            setTypeface(typeface, Typeface.BOLD)
-        })
-        header.addView(TextView(ctx).apply {
-            text = "Royal themes, stealth, self-test, logs & backup"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
-            setTextColor(ThemeHelper.muted(ctx))
-        })
+        header.addView(ThemeHelper.screenTitle(ctx, "Tools"))
+        header.addView(ThemeHelper.screenSubtitle(ctx, "Royal themes, stealth, self-test, logs & backup"))
         content.addView(header)
 
         // 1. Visual 2-Column Royal Gradient Theme Swatch Grid (10 Themes)
