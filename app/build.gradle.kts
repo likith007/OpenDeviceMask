@@ -12,12 +12,12 @@ val keystoreProps = Properties().apply {
 }
 
 android {
-    namespace = "io.github.openmask"
+    namespace = "io.github.likith007.opendevicemask"
     compileSdk = 36
     buildToolsVersion = "35.0.0"
 
     defaultConfig {
-        applicationId = "io.github.openmask"
+        applicationId = "io.github.likith007.opendevicemask"
         minSdk = 26
         targetSdk = 36
         versionCode = 3

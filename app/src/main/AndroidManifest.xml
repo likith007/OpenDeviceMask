@@ -5,7 +5,7 @@
     <!-- Optional third-party widget-host control permission; holders may
          broadcast ACTION_WIDGET_RANDOMIZE. Not granted to anyone by default. -->
     <permission
-        android:name="io.github.openmask.permission.CONTROL_WIDGET"
+        android:name="io.github.likith007.opendevicemask.permission.CONTROL_WIDGET"
         android:label="Control OpenDeviceMask widget"
         android:protectionLevel="signature" />
 

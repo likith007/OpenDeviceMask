@@ -4,7 +4,7 @@
 ### Security
 - Widget internal randomize action removed from exported intent-filter;
   receiver now verifies the sender (own process or signature-level
-  `io.github.openmask.permission.CONTROL_WIDGET` holders) so foreign apps
+  `io.github.likith007.opendevicemask.permission.CONTROL_WIDGET` holders) so foreign apps
   can no longer trigger randomization
 - QUERY_ALL_PACKAGES documented and narrowly suppressed (essential for the
   Apps scope manager; app is not distributed via Google Play)

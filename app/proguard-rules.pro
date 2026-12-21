@@ -7,12 +7,12 @@
 -keep class * implements de.robv.android.xposed.IXposedHookLoadPackage { public <init>(); }
 
 # Preserve hook engine, adapters, widget receiver, and enum names used for JSON persistence
--keep class io.github.openmask.xposed.** { *; }
--keep class io.github.openmask.core.HookCall { *; }
--keep class io.github.openmask.core.HookBackend { *; }
--keep class io.github.openmask.core.MethodInterceptor { *; }
--keep class io.github.openmask.ui.tools.MaskWidgetProvider { *; }
--keepclassmembers enum io.github.openmask.model.** {
+-keep class io.github.likith007.opendevicemask.xposed.** { *; }
+-keep class io.github.likith007.opendevicemask.core.HookCall { *; }
+-keep class io.github.likith007.opendevicemask.core.HookBackend { *; }
+-keep class io.github.likith007.opendevicemask.core.MethodInterceptor { *; }
+-keep class io.github.likith007.opendevicemask.ui.tools.MaskWidgetProvider { *; }
+-keepclassmembers enum io.github.likith007.opendevicemask.model.** {
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
