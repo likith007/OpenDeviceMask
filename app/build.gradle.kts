@@ -13,13 +13,13 @@ val keystoreProps = Properties().apply {
 
 android {
     namespace = "io.github.likith007.opendevicemask"
-    compileSdk = 36
+    compileSdk = 35
     buildToolsVersion = "35.0.0"
 
     defaultConfig {
         applicationId = "io.github.likith007.opendevicemask"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 35
         versionCode = 4
         versionName = "1.2.1"
     }
@@ -79,13 +79,13 @@ dependencies {
 
     // Modern libxposed API 101 (framework provides api at runtime)
     compileOnly("io.github.libxposed:api:101.0.1")
-    implementation("io.github.libxposed:service:101.0.0")
+    compileOnly("io.github.libxposed:service:101.0.0")
 
     // Legacy Xposed API 82 fallback (local compileOnly ABI stub)
     compileOnly(files("libs/xposed-api-82-stub.jar"))
 
     // UI: Material 3 Expressive Views + Spring Physics
-    implementation("androidx.core:core-ktx:1.18.0")
+    implementation("androidx.core:core-ktx:1.16.0")
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
