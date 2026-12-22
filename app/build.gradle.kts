@@ -19,7 +19,7 @@ android {
     defaultConfig {
         applicationId = "io.github.likith007.opendevicemask"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 4
         versionName = "1.2.1"
     }
