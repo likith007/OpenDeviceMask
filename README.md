@@ -48,7 +48,7 @@ The existing v1.2.1 release assets are defective and are retained only for histo
 1. Install the APK normally (no root needed for this step).
 2. In your framework manager, enable the module **OpenDeviceMask**.
 3. Add each app you want to affect to the module's **scope** in the framework manager.
-4. Open OpenDeviceMask, select the same apps in the **Apps** tab, choose or randomize an identity, and press **Save**.
+4. Open OpenDeviceMask, select the same target apps in the **Apps** tab, choose or randomize an identity, and press **Save**.
 5. Force-stop and relaunch each target app. Hooks are installed when the app process starts.
 
 The **Apps** tab lists every installed package, which is why the app declares `QUERY_ALL_PACKAGES`. See *Security and privacy*.
@@ -75,13 +75,14 @@ If the stored configuration is ever unreadable, the app falls back to the last c
 - Backup and device transfer are disabled (`allowBackup=false`, `fullBackupContent` and `dataExtractionRules` exclude all domains); the configuration never leaves the device through Android backup.
 - The widget's randomize action is handled by a **non-exported** `WidgetRandomizeReceiver` reached only through the widget's explicit `PendingIntent`, so other apps cannot trigger it.
 - `QUERY_ALL_PACKAGES` is required because the scope picker must list all installed apps, including system apps without launcher icons; a limited `<queries>` declaration cannot express this. Lint is silenced for that one permission with a documented suppression. **That is not Google Play approval**: Play distribution additionally requires a package-visibility declaration and policy review.
-- The modern libxposed service library is packaged so the framework can deliver its binder through `XposedProvider` and sync configuration via `RemotePreferences`. The legacy API 82 fallback reads a world-readable preferences file; anything that can read that legacy file can read your spoofed values.
+- The modern libxposed service library is packaged so the framework can deliver its binder through `XposedProvider` and sync configuration via `RemotePreferences`. The legacy API 82 fallback reads an `XSharedPreferences` file; its device-protected-storage and permission behaviour must be verified on each supported Android/framework combination. Do not assume legacy delivery works solely because the module appears in the framework manager.
 
-## Limitations
+## Limitations and diagnostics
 
 - **The consistency percentage is not proof of spoofing.** It only checks that profile fields agree with each other (for example fingerprint vs brand). It does not verify that hooks installed or that a target app sees the values.
-- Hook installation and runtime behavior inside target apps are **not verified by the automated tests**; they need a rooted device. See [`docs/DEVICE_TEST.md`](docs/DEVICE_TEST.md). No emulator or physical-device run was possible in the environment that prepared v1.2.2 — those checks are **NOT TESTED**.
-- Legacy API 82 config delivery depends on `XSharedPreferences`/world-readable preferences and was not runtime-tested; modern API 101 uses the packaged service bridge.
+- A target process is not marked ready when zero hook groups register. Conversely, one or more registered groups do **not** prove that every selected field is covered; individual APIs may be unavailable or behave differently across Android releases and OEM builds. Check the per-package hook log and test the values from inside the target app.
+- Hook installation and runtime behavior inside target apps are **not verified by the automated tests**; they need a rooted device. See [`docs/DEVICE_TEST.md`](docs/DEVICE_TEST.md). Physical-device and emulator checks remain **NOT TESTED** until the checklist is completed.
+- Legacy API 82 config delivery depends on `XSharedPreferences` and readable preference storage. Its storage-path compatibility with the app's device-protected configuration store has not been runtime-verified. Modern API 101 uses the packaged service bridge.
 - Some apps read identifiers through unhooked paths, native code, or hardware-backed attestation (for example Play Integrity); this module cannot change those.
 - Generated identifiers are synthetic. They are not manufacturer-issued and may be rejected by services that validate them.
 - The EID check uses a Luhn-style check; real eSIM EIDs may use a different check-digit scheme (not verified against the GSMA specification).
@@ -100,7 +101,7 @@ python3 scripts/verify_apk.py app/build/outputs/apk/release/app-release.apk \
   --require-cert f748df9d40a642ae78011a61ad94908e91589ca7c108a3d669ffa476d675e909
 ```
 
-The script verifies package/version metadata, uncompressed aligned `resources.arsc`, Xposed entrypoint files/classes, the libxposed service provider, the non-exported widget receiver, and (when required) the signer certificate.
+The script verifies package/version metadata, uncompressed `resources.arsc`, Xposed entrypoint files/classes, the libxposed service provider, the non-exported widget receiver, and (when required) the signer certificate. ZIP alignment is checked when `zipalign` is available in the Android SDK.
 
 ## License
 
