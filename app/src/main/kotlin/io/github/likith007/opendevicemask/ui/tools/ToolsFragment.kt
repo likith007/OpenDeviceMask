@@ -95,7 +95,6 @@ class ToolsFragment : Fragment(), ConfigAware {
                             "Replace your current settings with this backup?"
                     )
                     .setPositiveButton("Import") { _, _ ->
-                        ConfigStore.appendLog(ctx, "OK", "OpenDeviceMask", "Import", "Loaded JSON backup")
                         act.replaceConfigFromImport(parsed)
                     }
                     .setNegativeButton("Cancel", null)
@@ -704,6 +703,7 @@ class ToolsFragment : Fragment(), ConfigAware {
         ""
     }
 
+    @SuppressLint("HardwareIds")
     private fun buildSelfTestRows(
         ctx: Context,
         profile: io.github.likith007.opendevicemask.model.SpoofProfile,
@@ -731,10 +731,9 @@ class ToolsFragment : Fragment(), ConfigAware {
             return TestRow(label, realShown, targetShown, status.first, status.second)
         }
 
+        // Display-only in the self-test panel; not used for identity decisions.
         val realAndroidId = try {
-            // Display-only in the self-test panel; not used for identity decisions.
-        @SuppressLint("HardwareIds")
-        Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID).orEmpty()
+            Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID).orEmpty()
         } catch (_: Throwable) {
             ""
         }

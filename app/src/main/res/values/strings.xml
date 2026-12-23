@@ -7,4 +7,11 @@
     <string name="nav_identity">Identity</string>
     <string name="nav_apps">Apps</string>
     <string name="nav_tools">Tools</string>
+    <string name="save_dock_unsaved">Unsaved changes</string>
+    <string name="save_dock_discard">Discard</string>
+    <string name="save_dock_save_restart">Save &amp; Restart</string>
+    <string name="save_dock_save">Save</string>
+    <string name="widget_title_default">OpenDeviceMask</string>
+    <string name="widget_tap_configure">Tap to configure</string>
+    <string name="widget_random">Random</string>
 </resources>

@@ -724,31 +724,20 @@ class AppsFragment : Fragment(), ConfigAware {
         private var scopeSet: Set<String> = emptySet()
 
         fun submit(data: List<AppEntry>, cfg: AppConfig, active: Boolean, scope: Set<String>) {
-            val oldItems = items
-            val oldConfig = config
-            val oldActive = xposedActive
-            val oldScope = scopeSet
+            val old = items
+            // Row appearance depends on config/framework/scope, so a change there rebinds every row.
+            val bindingChanged = config != cfg || xposedActive != active || scopeSet != scope
             items = data
             config = cfg
             xposedActive = active
             scopeSet = scope
-            dispatchUpdatesFrom(oldItems)
-        }
-
-        private fun dispatchUpdatesFrom(oldItems: List<AppEntry>) {
-            val callback = object : DiffUtil.Callback() {
-                override fun getOldListSize(): Int = oldItems.size
-                override fun getNewListSize(): Int = items.size
-                override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
-                    oldItems[oldItemPosition].packageName == items[newItemPosition].packageName
-                override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                    val o = oldItems[oldItemPosition]
-                    val n = items[newItemPosition]
-                    return o.label == n.label && o.isSystem == n.isSystem
-                }
-            }
-            val result = DiffUtil.calculateDiff(callback)
-            result.dispatchUpdatesTo(this)
+            val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+                override fun getOldListSize() = old.size
+                override fun getNewListSize() = data.size
+                override fun areItemsTheSame(o: Int, n: Int) = old[o].packageName == data[n].packageName
+                override fun areContentsTheSame(o: Int, n: Int) = !bindingChanged && old[o] == data[n]
+            })
+            diff.dispatchUpdatesTo(this)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {

@@ -301,7 +301,7 @@ object Randomizer {
 
     fun hexToBytes(hex: String): ByteArray? {
         val clean = hex.trim()
-        if (clean.length % 2 != 0) return null
+        if (clean.length % 2 != 0 || !clean.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }) return null
         return try {
             ByteArray(clean.length / 2) { i ->
                 clean.substring(i * 2, i * 2 + 2).toInt(16).toByte()
@@ -313,7 +313,7 @@ object Randomizer {
 
     fun macToBytes(mac: String): ByteArray? {
         val parts = mac.trim().split(":")
-        if (parts.size != 6) return null
+        if (parts.size != 6 || !isValidMac(mac)) return null
         return try {
             ByteArray(6) { i -> parts[i].toInt(16).toByte() }
         } catch (_: Throwable) {
