@@ -4,20 +4,38 @@ Open-source Android **Xposed/LSPosed module** that presents a chosen device iden
 
 > **Installing the APK alone does not spoof anything.** The app only edits and stores a configuration. Spoofing happens inside target app processes and requires an activated Xposed-compatible framework (see below).
 
-## Release status (v1.2.2)
+## Release (v1.2.2)
 
-Source for v1.2.2 (versionCode **5**, package `io.github.likith007.opendevicemask`) is prepared and verified by JVM tests, lint, and unsigned release builds. **No official v1.2.2 APK has been published yet.**
+Version **1.2.2** (versionCode **5**) is the current release line for package
+`io.github.likith007.opendevicemask`. Official release APKs are built from version
+tags by GitHub Actions. The release workflow requires all signing secrets, builds the
+APK, verifies its package/version, Xposed metadata, resource-table alignment and
+expected signing certificate, and publishes only after every gate passes. It does not
+publish an unsigned fallback.
 
-**Signing blocker:** publishing the official release requires the original upstream signing key (`/root/OpenDeviceMask-keystore/openmask-release.jks`, alias `openmask`, certificate SHA-256 `56:AC:65:B5:A6:F4:2E:EF:09:E0:7C:EE:24:9F:50:33:58:49:49:DE:2C:5D:BD:35:96:95:93:95:AD:06:5D:13`). That keystore is not available in the build environment. No replacement key was generated and no unsigned or wrongly-signed APK was published. Hardened fail-closed release/CI workflows are prepared locally but are not yet applied on the remote branch (the current OAuth token lacks `workflow` scope); the existing remote release workflow still contains an unsigned fallback and must not be used.
+[View GitHub Releases](https://github.com/likith007/OpenDeviceMask/releases) for the
+signed APK and release notes.
 
-### Do not install the v1.2.1 assets
+### Important upgrade note
 
-Both existing v1.2.1 release assets are defective and are retained only for history:
+The v1.2.2 APK uses a new signing certificate and **cannot update an installation
+signed with the v1.2.1 certificate**. Before upgrading, export your configuration
+from the old app and keep the JSON file private. Uninstall the old app, install the
+v1.2.2 APK, then import your configuration. Uninstalling removes the old app's local
+data; do not skip the export if you need to preserve it.
 
-- `final-repaired.apk` (SHA-256 `ad7287b4981982e14b4928fce1f7d3498c985f2d45bc0fdc34ba16c35c387191`): rebuilt outside Gradle with **`resources.arsc` compressed**. Android 11+ rejects this at install time (`App not installed`) for targetSdk 36.
-- `OpenDeviceMask-v1.2.1-release-signed.apk` (SHA-256 `53e80c5ebb567dc0ea436c40b7879749e06f55abc0c928f589225602f5265f24`): correctly packaged and signed, but its Xposed entrypoint metadata still referenced the old `io.github.openmask` package while its DEX contained the renamed classes.
+### v1.2.1 historical assets
 
-[View all GitHub Releases](https://github.com/likith007/OpenDeviceMask/releases) — v1.2.2 will appear here only after a properly signed build passes the release gates.
+The existing v1.2.1 release assets are defective and are retained only for history:
+
+- `final-repaired.apk` (SHA-256
+  `ad7287b4981982e14b4928fce1f7d3498c985f2d45bc0fdc34ba16c35c387191`): rebuilt
+  outside Gradle with **`resources.arsc` compressed**. Android 11+ rejects this at
+  install time for targetSdk 36.
+- `OpenDeviceMask-v1.2.1-release-signed.apk` (SHA-256
+  `53e80c5ebb567dc0ea436c40b7879749e06f55abc0c928f589225602f5265f24`): packaged
+  and signed, but its Xposed entrypoint metadata referenced the old
+  `io.github.openmask` package while its DEX contained the renamed classes.
 
 ## Requirements
 
@@ -79,7 +97,7 @@ Official signing reads a gitignored `keystore.properties` (`storeFile`, `keyAlia
 ```bash
 python3 scripts/verify_apk.py app/build/outputs/apk/release/app-release.apk \
   --package io.github.likith007.opendevicemask --version-code 5 --version-name 1.2.2 \
-  --require-cert 56ac65b5a6f42eef09e07cee249f5033584949de2c5dbd3596959395ad065d13
+  --require-cert f748df9d40a642ae78011a61ad94908e91589ca7c108a3d669ffa476d675e909
 ```
 
 The script verifies package/version metadata, uncompressed aligned `resources.arsc`, Xposed entrypoint files/classes, the libxposed service provider, the non-exported widget receiver, and (when required) the signer certificate.
