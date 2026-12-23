@@ -14,9 +14,12 @@ sealed interface ProfileLookup {
     data class Unavailable(val reason: String) : ProfileLookup
 }
 
-/** hooked = hook groups installed this call; failed = groups that threw. */
+/** Number of hook groups registered during the current apply attempt and failures. */
 data class ApplyResult(val hooked: Int, val failed: Int) {
-    val isClean: Boolean get() = failed == 0
+    // A zero-error attempt is not a successful installation if no hook registered.
+    // Keep the package retryable so an unavailable/late-loaded hook is not reported
+    // as ready merely because it returned false instead of throwing.
+    val isClean: Boolean get() = failed == 0 && hooked > 0
 }
 
 fun resolveProfileLookup(raw: String?, pkg: String): ProfileLookup {
