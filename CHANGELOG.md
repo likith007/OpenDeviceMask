@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Legal
+- Change the project license from MIT to Apache License 2.0, as approved by the project owner. The complete license text is in `LICENSE`.
+
 ### Fixed
 - Do not mark a target package as ready when an apply attempt registered zero hook groups and reported no thrown exceptions.
 - Add a regression test for the zero-hook registration case.
