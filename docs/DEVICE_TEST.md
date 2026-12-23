@@ -13,7 +13,9 @@ legacy API 82 where applicable).
 | LSPosed/Vector module scope shows OpenDeviceMask and selected target apps | NOT TESTED |
 | Modern API 101: `XposedProvider` receives binder; `ModuleMain` loads in target | NOT TESTED |
 | Legacy API 82: `LegacyMain` loads; `XSharedPreferences` reads config | NOT TESTED |
+| Legacy API 82: confirm XSharedPreferences can read the device-protected config store on Android 8–16 | NOT TESTED |
 | Target app sees spoofed Build/model/fingerprint/identifier values | NOT TESTED |
+| A zero-hook apply result does not mark a package ready (JVM regression test) | AUTOMATED TEST; CI RUN REQUIRED |
 | Widget randomize button changes values; foreign app broadcast is rejected | NOT TESTED |
 | Quick Settings tile and floating pill behavior | NOT TESTED |
 | JSON export/import validation and rejected-import behavior | NOT TESTED |
@@ -30,6 +32,14 @@ legacy API 82 where applicable).
    same target in the Apps tab, save, force-stop, relaunch target, and compare values
    with the app's self-test panel.
 4. Check logcat tags `OpenDeviceMask`/`Xposed` for hook group counts and any warnings.
+   Treat zero registered hook groups as a failure to spoof; one or more groups only
+   confirms partial registration, not complete field coverage.
 5. Test widget randomize and verify an explicit broadcast to the internal action from a
    different package does nothing.
 6. Test export/import, then uninstall/reinstall and confirm no backup restore occurs.
+
+## Results log
+
+Record the Android version/API, device model, framework name/version/API, target app
+package, APK SHA-256, signer certificate fingerprint, and the result of each check.
+Do not mark a check passed without recording the observed result.
