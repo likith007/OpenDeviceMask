@@ -105,4 +105,4 @@ The script verifies package/version metadata, uncompressed `resources.arsc`, Xpo
 
 ## License
 
-MIT (see LICENSE)
+Licensed under the **Apache License, Version 2.0**. See [LICENSE](LICENSE) for the complete terms. You may use, modify, and distribute this project under those terms, including the applicable patent-license and attribution conditions.
