@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- Do not mark a target package as ready when an apply attempt registered zero hook groups and reported no thrown exceptions.
+- Add a regression test for the zero-hook registration case.
+
+### Documentation
+- Clarify that partial hook coverage is possible even when at least one hook group registers.
+- Explicitly document that legacy API 82 preference delivery and device-protected-storage compatibility remain unverified.
+- Clarify that ZIP alignment verification is performed only when `zipalign` is available.
+
 ## [1.2.2] - 2026-12-23
 
 ### Release
@@ -30,8 +41,8 @@
 - Xposed entrypoint metadata (`assets/xposed_init`, `META-INF/xposed/java_init.list`)
   verified against actual DEX classes; R8 rules keep model/enum names and entrypoints.
 - Hook failures stay retryable: `HookEngine.applyAll` returns `ApplyResult`, failed
-  registrations are removed from the hooked set, and `ModuleMain`/`LegacyMain` mark a
-  package ready only after a clean install. Config read failures are distinguished
+  registrations are removed from the hooked set, and `ModuleMain`/`LegacyMain` mark
+  a package ready only after a clean install. Config read failures are distinguished
   from non-target packages via `ProfileLookup`.
 - Hook exceptions are isolated: a bug in our provider falls back to the original app
   call instead of crashing the target, and original-method exceptions are preserved.
@@ -55,9 +66,10 @@
 - Android CI at [`.github/workflows/android.yml`](.github/workflows/android.yml)
   runs unit tests and lint, builds debug and unsigned release APKs, verifies their
   package/version and packaging metadata, and uploads APKs and reports.
-- README rewritten for v1.2.2 with accurate release status, v1.2.1 asset warnings,
-  setup, security, limitations, and build/verification instructions.
-- Added `docs/DEVICE_TEST.md` checklist (all runtime checks marked NOT TESTED).
+- README documents the v1.2.2 release, v1.2.1 asset warnings, setup, security,
+  limitations, and build/verification instructions.
+- Added [`docs/DEVICE_TEST.md`](docs/DEVICE_TEST.md) checklist (runtime checks
+  remain NOT TESTED).
 
 ## [1.2.1] - 2026-12-21 — Quality & security audit
 ### Added
@@ -78,6 +90,8 @@
 ### Changed
 - Application ID renamed to io.github.likith007.opendevicemask
   (fresh install required for existing users)
+- Note: new application ID = fresh install for existing users; old
+  io.github.openmask installs must be uninstalled first
 - Note: packaging libxposed service as `compileOnly` in this cycle broke modern
   RemotePreferences delivery; fixed in 1.2.2.
 
