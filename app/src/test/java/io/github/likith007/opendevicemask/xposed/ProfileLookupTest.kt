@@ -2,6 +2,7 @@ package io.github.likith007.opendevicemask.xposed
 
 import io.github.likith007.opendevicemask.model.AppConfig
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -40,8 +41,10 @@ class ProfileLookupTest {
     }
 
     @Test
-    fun applyResultCleanOnlyWhenNothingFailed() {
+    fun applyResultCleanOnlyWhenAtLeastOneHookRegisteredAndNoneFailed() {
         assertTrue(ApplyResult(hooked = 5, failed = 0).isClean)
-        assertEquals(false, ApplyResult(hooked = 5, failed = 1).isClean)
+        assertFalse(ApplyResult(hooked = 5, failed = 1).isClean)
+        assertFalse(ApplyResult(hooked = 0, failed = 0).isClean)
+        assertFalse(ApplyResult(hooked = 0, failed = 1).isClean)
     }
 }
