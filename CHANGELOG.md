@@ -1,17 +1,23 @@
 # Changelog
 
-## [1.2.2] - 2026-12-23 — source prepared; official signed release blocked
-### Release status
-- Version bumped to **1.2.2** (versionCode **5**), package remains `io.github.likith007.opendevicemask`.
-- Official signed release was **not published**: the original upstream keystore
-  (`/root/OpenDeviceMask-keystore/openmask-release.jks`, alias `openmask`,
-  cert SHA-256 `56:AC:65:B5:A6:F4:2E:EF:09:E0:7C:EE:24:9F:50:33:58:49:49:DE:2C:5D:BD:35:96:95:93:95:AD:06:5D:13`)
-  is unavailable in the build environment. No replacement key was generated;
-  no unsigned or wrongly-signed APK was published.
-- Added JVM unit tests (52 tests total now including release metadata guards),
-  ran `testDebugUnitTest`, `lintDebug`, `assembleDebug`, `assembleRelease`
-  locally, and the existing Android CI workflow passed on PR #1. Physical-device/
-  emulator runtime verification is **NOT TESTED** (unavailable in environment).
+## [1.2.2] - 2026-12-23
+
+### Release
+- Version **1.2.2** (versionCode **5**) for
+  `io.github.likith007.opendevicemask`.
+- Official signed APKs are built from the `v1.2.2` tag by the fail-closed GitHub
+  Actions release workflow. The workflow requires the configured signing secrets,
+  runs unit tests and lint, builds the release APK, verifies package/version,
+  packaging/Xposed metadata and the expected certificate, then publishes the APK.
+- Release signing certificate SHA-256:
+  `f748df9d40a642ae78011a61ad94908e91589ca7c108a3d669ffa476d675e909`.
+- **Upgrade warning:** this certificate differs from v1.2.1. An APK signed with the
+  v1.2.2 key cannot update a v1.2.1 installation. Export configuration, uninstall the
+  old app, install v1.2.2, and import the JSON backup. Uninstalling removes local
+  app data.
+- Automated JVM tests and static/build checks do not prove runtime hook behavior.
+  Physical-device and emulator checks remain **NOT TESTED**; see
+  [`docs/DEVICE_TEST.md`](docs/DEVICE_TEST.md).
 
 ### Fixed
 - **Modern libxposed config delivery restored**: `io.github.libxposed:service:101.0.0`
@@ -41,17 +47,14 @@
   previous `minifyReleaseWithR8` missing-class failure.
 
 ### Changed
-- Hardened Release workflow prepared locally: runs from repo root, requires tag + all
-  signing secrets, decodes keystore outside the repo, uses env-based signing, verifies
-  the APK with the original certificate SHA-256 and metadata/packaging checks, and
-  **fails closed** (never publishes unsigned fallback builds).
-- Hardened Android CI workflow prepared locally: runs unit tests, lint, debug +
-  unsigned release builds, verifies both APKs with `scripts/verify_apk.py`, and
-  uploads APKs/reports.
-  Both workflow files are preserved on local branch `local/v1.2.2-with-workflows`
-  (commit `cc6c19e`) but are not yet on the remote branch because the current OAuth
-  token lacks `workflow` scope. The existing remote release workflow still has an
-  unsigned fallback and must not be used until the hardened workflow is pushed.
+- Release workflow is maintained at
+  [`.github/workflows/release.yml`](.github/workflows/release.yml): tag-only release
+  builds require all signing secrets, decode the keystore outside the repository,
+  verify the signed APK against the expected certificate and metadata, and fail
+  closed instead of publishing an unsigned fallback.
+- Android CI at [`.github/workflows/android.yml`](.github/workflows/android.yml)
+  runs unit tests and lint, builds debug and unsigned release APKs, verifies their
+  package/version and packaging metadata, and uploads APKs and reports.
 - README rewritten for v1.2.2 with accurate release status, v1.2.1 asset warnings,
   setup, security, limitations, and build/verification instructions.
 - Added `docs/DEVICE_TEST.md` checklist (all runtime checks marked NOT TESTED).
