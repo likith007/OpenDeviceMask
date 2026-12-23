@@ -1,107 +1,91 @@
 # OpenDeviceMask
 
-Open-source Android **Xposed/LSPosed module** that presents a chosen device identity (model, build fields, carrier, identifiers) to selected apps. Version **1.2.2**, written in Kotlin with Material 3 Android Views.
+**An Android Xposed/LSPosed module for per-app device identity profiles.**
 
-> **Installing the APK alone does not spoof anything.** The app only edits and stores a configuration. Spoofing happens inside target app processes and requires an activated Xposed-compatible framework (see below).
+OpenDeviceMask lets you configure device, build, network and carrier values for selected Android apps. It is written in Kotlin and uses native Android UI components.
 
-## Release (v1.2.2)
+> **Important:** Installing the APK does not activate spoofing. An Xposed-compatible framework must be installed, the module enabled, and target apps added to its scope.
 
-Version **1.2.2** (versionCode **5**) is the current release line for package
-`io.github.likith007.opendevicemask`. Official release APKs are built from version
-tags by GitHub Actions. The release workflow requires all signing secrets, builds the
-APK, verifies its package/version, Xposed metadata, resource-table alignment and
-expected signing certificate, and publishes only after every gate passes. It does not
-publish an unsigned fallback.
+## Download
 
-[View GitHub Releases](https://github.com/likith007/OpenDeviceMask/releases) for the
-signed APK and release notes.
+Get the signed APK and release notes from [GitHub Releases](https://github.com/likith007/OpenDeviceMask/releases).
 
-### Important upgrade note
+**Current release:** v1.2.2 · **versionCode:** 5 · **package:** `io.github.likith007.opendevicemask`
 
-The v1.2.2 APK uses a new signing certificate and **cannot update an installation
-signed with the v1.2.1 certificate**. Before upgrading, export your configuration
-from the old app and keep the JSON file private. Uninstall the old app, install the
-v1.2.2 APK, then import your configuration. Uninstalling removes the old app's local
-data; do not skip the export if you need to preserve it.
+### Upgrade from v1.2.1
 
-### v1.2.1 historical assets
-
-The existing v1.2.1 release assets are defective and are retained only for history:
-
-- `final-repaired.apk` (SHA-256
-  `ad7287b4981982e14b4928fce1f7d3498c985f2d45bc0fdc34ba16c35c387191`): rebuilt
-  outside Gradle with **`resources.arsc` compressed**. Android 11+ rejects this at
-  install time for targetSdk 36.
-- `OpenDeviceMask-v1.2.1-release-signed.apk` (SHA-256
-  `53e80c5ebb567dc0ea436c40b7879749e06f55abc0c928f589225602f5265f24`): packaged
-  and signed, but its Xposed entrypoint metadata referenced the old
-  `io.github.openmask` package while its DEX contained the renamed classes.
+v1.2.2 is signed with a different certificate and cannot update a v1.2.1 installation. Export your configuration first, uninstall the old app, install v1.2.2, then import the JSON backup. Uninstalling removes the old app's local data.
 
 ## Requirements
 
-- Android 8.0+ (API 26) to install and use the app. Built with compileSdk/targetSdk 36.
-- **For spoofing:** a rooted device with an LSPosed-compatible framework (LSPosed, Vector or similar). The module supports the modern libxposed API 101 and falls back to the legacy Xposed API 82. Compatibility with a specific framework version has **not** been verified by the maintainers; test on your device.
-- Root is also needed only for the optional "force-stop target apps" shortcut.
+- Android 8.0 (API 26) or newer.
+- An Xposed-compatible framework, such as LSPosed, for app-process hooks.
+- Root access is required by the framework. The optional force-stop shortcut also uses root.
+- The project contains integration paths for modern libxposed API 101 and legacy Xposed API 82. Runtime compatibility depends on the framework and Android version; see [Device testing](docs/DEVICE_TEST.md).
 
-## Setup
+## Quick setup
 
-1. Install the APK normally (no root needed for this step).
-2. In your framework manager, enable the module **OpenDeviceMask**.
-3. Add each app you want to affect to the module's **scope** in the framework manager.
-4. Open OpenDeviceMask, select the same apps in the **Apps** tab, choose or randomize an identity, and press **Save**.
-5. Force-stop and relaunch each target app. Hooks are installed when the app process starts.
+1. Install OpenDeviceMask.
+2. Enable the module in your Xposed-compatible framework manager.
+3. Add the apps you want to affect to the framework's module scope.
+4. Open OpenDeviceMask, select those same apps in the **Apps** tab, and configure a profile.
+5. Save the configuration, force-stop the target apps, and launch them again.
 
-The **Apps** tab lists every installed package, which is why the app declares `QUERY_ALL_PACKAGES`. See *Security and privacy*.
+Hooks are installed when a target process starts. Check the per-package log if a target does not receive the configured values.
 
 ## Features
 
-- Device and country/carrier presets with per-field enable, pin and randomize controls.
-- Global profile plus custom profiles mapped to individual apps.
-- Randomized identifiers generated with `SecureRandom` (IMEI with Luhn check digit, locally administered MAC, Android ID, DRM ID, IMSI, serial, EID).
-- Profile consistency checks (see *Limitations*).
-- JSON backup and restore with validation, identity history, and optional screen-capture protection.
-- Home-screen widget (randomize identity), Quick Settings tile, floating shortcut.
-- Themes including a Pure Black OLED option.
+- Global and per-app identity profiles.
+- Device, build, locale, time-zone, network and carrier fields.
+- Field-level enable, pin and randomize controls.
+- Device and country presets.
+- Locally generated identifier values.
+- Profile consistency checks.
+- JSON configuration export and import.
+- Identity history, home-screen widget and Quick Settings tile.
+- Floating shortcut and OLED-friendly theme.
 
-## Import and export
+## Configuration backup
 
-Exports are plain JSON. On import the file is validated before anything is changed: it must contain a `globalProfile`, stay under 512 KB, use valid package names and correctly formatted identifiers, and have unique profile ids. A rejected file leaves your current configuration untouched. Mappings to profiles that do not exist are dropped and reported. Exported files contain your identity values; store them privately.
+Use the app's export function to save a JSON copy before reinstalling or changing devices. The exported file contains configured identity values; keep it private.
 
-If the stored configuration is ever unreadable, the app falls back to the last confirmed save (stored in device-protected preferences) instead of silently resetting to defaults. Failed saves are reported to the user and do not overwrite the saved configuration.
+Imports are validated before the active configuration is changed. Invalid files are rejected without replacing the current configuration.
 
-## Security and privacy
+## Privacy and permissions
 
-- No INTERNET permission, no analytics or tracking SDKs.
-- Backup and device transfer are disabled (`allowBackup=false`, `fullBackupContent` and `dataExtractionRules` exclude all domains); the configuration never leaves the device through Android backup.
-- The widget's randomize action is handled by a **non-exported** `WidgetRandomizeReceiver` reached only through the widget's explicit `PendingIntent`, so other apps cannot trigger it.
-- `QUERY_ALL_PACKAGES` is required because the scope picker must list all installed apps, including system apps without launcher icons; a limited `<queries>` declaration cannot express this. Lint is silenced for that one permission with a documented suppression. **That is not Google Play approval**: Play distribution additionally requires a package-visibility declaration and policy review.
-- The modern libxposed service library is packaged so the framework can deliver its binder through `XposedProvider` and sync configuration via `RemotePreferences`. The legacy API 82 fallback reads a world-readable preferences file; anything that can read that legacy file can read your spoofed values.
+- The app does not request the Android `INTERNET` permission and does not include analytics or tracking SDKs.
+- App-list discovery uses `QUERY_ALL_PACKAGES` so the Apps tab can show installed packages, including apps without launcher icons.
+- Android backup and device-transfer backup are disabled for app data.
+- The widget's internal randomize receiver is non-exported.
+
+The package-list permission may require additional policy review if the app is distributed through Google Play. See the manifest and Android's package-visibility policy before choosing a distribution channel.
 
 ## Limitations
 
-- **The consistency percentage is not proof of spoofing.** It only checks that profile fields agree with each other (for example fingerprint vs brand). It does not verify that hooks installed or that a target app sees the values.
-- Hook installation and runtime behavior inside target apps are **not verified by the automated tests**; they need a rooted device. See [`docs/DEVICE_TEST.md`](docs/DEVICE_TEST.md). No emulator or physical-device run was possible in the environment that prepared v1.2.2 — those checks are **NOT TESTED**.
-- Legacy API 82 config delivery depends on `XSharedPreferences`/world-readable preferences and was not runtime-tested; modern API 101 uses the packaged service bridge.
-- Some apps read identifiers through unhooked paths, native code, or hardware-backed attestation (for example Play Integrity); this module cannot change those.
-- Generated identifiers are synthetic. They are not manufacturer-issued and may be rejected by services that validate them.
-- The EID check uses a Luhn-style check; real eSIM EIDs may use a different check-digit scheme (not verified against the GSMA specification).
+- A profile consistency score checks whether configured fields agree with one another. It does **not** prove that hooks are active.
+- Successful registration of one or more hook groups does not mean every selected field is covered.
+- Some apps use native code, unhooked APIs or hardware-backed attestation that this module cannot override.
+- Generated identifiers are synthetic and are not manufacturer-issued credentials.
+- Legacy API 82 preference delivery and modern API 101 framework integration require real-device verification. Automated builds do not prove runtime behavior.
 
-## Build
+See [Device testing](docs/DEVICE_TEST.md) for the verification checklist and current test status.
+
+## Build from source
+
+Requirements: JDK 17 and the Android SDK configured for the project.
 
 ```bash
 ./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease --no-daemon
 ```
 
-Official signing reads a gitignored `keystore.properties` (`storeFile`, `keyAlias`, `storePassword`, `keyPassword`) or the equivalent `SIGNING_KEYSTORE_PATH`, `SIGNING_KEY_ALIAS`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_PASSWORD` environment variables. Never commit `.jks`/`.keystore` files or passwords. Verify any produced APK with:
+For official releases, use the repository's GitHub Actions release workflow and its configured signing secrets. Never commit keystores, signing passwords or private keys. See [release.yml](.github/workflows/release.yml).
 
-```bash
-python3 scripts/verify_apk.py app/build/outputs/apk/release/app-release.apk \
-  --package io.github.likith007.opendevicemask --version-code 5 --version-name 1.2.2 \
-  --require-cert f748df9d40a642ae78011a61ad94908e91589ca7c108a3d669ffa476d675e909
-```
+## Project documentation
 
-The script verifies package/version metadata, uncompressed aligned `resources.arsc`, Xposed entrypoint files/classes, the libxposed service provider, the non-exported widget receiver, and (when required) the signer certificate.
+- [Changelog](CHANGELOG.md) — user-facing changes by version.
+- [Device testing](docs/DEVICE_TEST.md) — manual runtime verification.
+- [License](LICENSE) — Apache License 2.0.
 
 ## License
 
-MIT (see LICENSE)
+OpenDeviceMask is licensed under the [Apache License, Version 2.0](LICENSE).

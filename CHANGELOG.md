@@ -1,97 +1,62 @@
 # Changelog
 
-## [1.2.2] - 2026-12-23
+Notable user-facing changes are recorded here. Technical verification status is documented in [Device testing](docs/DEVICE_TEST.md).
 
-### Release
-- Version **1.2.2** (versionCode **5**) for
-  `io.github.likith007.opendevicemask`.
-- Official signed APKs are built from the `v1.2.2` tag by the fail-closed GitHub
-  Actions release workflow. The workflow requires the configured signing secrets,
-  runs unit tests and lint, builds the release APK, verifies package/version,
-  packaging/Xposed metadata and the expected certificate, then publishes the APK.
-- Release signing certificate SHA-256:
-  `f748df9d40a642ae78011a61ad94908e91589ca7c108a3d669ffa476d675e909`.
-- **Upgrade warning:** this certificate differs from v1.2.1. An APK signed with the
-  v1.2.2 key cannot update a v1.2.1 installation. Export configuration, uninstall the
-  old app, install v1.2.2, and import the JSON backup. Uninstalling removes local
-  app data.
-- Automated JVM tests and static/build checks do not prove runtime hook behavior.
-  Physical-device and emulator checks remain **NOT TESTED**; see
-  [`docs/DEVICE_TEST.md`](docs/DEVICE_TEST.md).
+## Unreleased
 
 ### Fixed
-- **Modern libxposed config delivery restored**: `io.github.libxposed:service:101.0.0`
-  is packaged again (`implementation`), restoring `XposedProvider`/`XposedServiceHelper`
-  and `RemotePreferences` sync; packaging it as `compileOnly` in 1.2.1 removed the
-  provider from the merged manifest and DEX, so framework config sync could not work.
-- **Installability**: Gradle release build keeps `resources.arsc` stored uncompressed
-  and 4-byte aligned (Android 11+ requirement). Previous v1.2.1 `final-repaired.apk`
-  had compressed `resources.arsc` and failed with "App not installed".
-- Xposed entrypoint metadata (`assets/xposed_init`, `META-INF/xposed/java_init.list`)
-  verified against actual DEX classes; R8 rules keep model/enum names and entrypoints.
-- Hook failures stay retryable: `HookEngine.applyAll` returns `ApplyResult`, failed
-  registrations are removed from the hooked set, and `ModuleMain`/`LegacyMain` mark a
-  package ready only after a clean install. Config read failures are distinguished
-  from non-target packages via `ProfileLookup`.
-- Hook exceptions are isolated: a bug in our provider falls back to the original app
-  call instead of crashing the target, and original-method exceptions are preserved.
-- Widget-specific hook class loading now uses the target process class loader.
-- Import validation (`ConfigValidator`), last-known-good config recovery, and honest
-  save results: failed saves/imports no longer overwrite saved state or report success.
-- Widget randomize uses a non-exported `WidgetRandomizeReceiver` with the action
-  removed from exported filters; the previous sender check was ineffective.
-- Apps list DiffUtil now rebinds rows when config/framework scope changes.
-- Backup exclusion rules added (`fullBackupContent` + Android 12+ `dataExtractionRules`).
-- Gradle wrapper network settings restored (timeout/retries) for reliable wrapper fetch.
-- R8 `-dontwarn` for libxposed service and `implementation` dependency resolve the
-  previous `minifyReleaseWithR8` missing-class failure.
+- Do not report a target package as successfully applied when an attempt registers zero hook groups.
+- Add regression coverage for zero-hook apply results.
+
+### Documentation
+- Simplify the README and make setup, requirements, privacy and limitations easier to find.
+- Clarify which framework paths still require physical-device verification.
+
+### Legal
+- Change the project license from MIT to Apache License 2.0. See [LICENSE](LICENSE).
+
+## [1.2.2] — 2026-12-23
+
+### Fixed
+- Restore the packaged libxposed service dependency required for the modern framework integration path.
+- Keep release APK resources correctly packaged and aligned for installation on supported Android versions.
+- Verify Xposed entrypoint metadata against the packaged classes.
+- Improve configuration validation, last-known-good recovery and save-result reporting.
+- Make widget randomization use a non-exported receiver.
+- Improve app-list refresh behavior and hook failure handling.
 
 ### Changed
-- Release workflow is maintained at
-  [`.github/workflows/release.yml`](.github/workflows/release.yml): tag-only release
-  builds require all signing secrets, decode the keystore outside the repository,
-  verify the signed APK against the expected certificate and metadata, and fail
-  closed instead of publishing an unsigned fallback.
-- Android CI at [`.github/workflows/android.yml`](.github/workflows/android.yml)
-  runs unit tests and lint, builds debug and unsigned release APKs, verifies their
-  package/version and packaging metadata, and uploads APKs and reports.
-- README rewritten for v1.2.2 with accurate release status, v1.2.1 asset warnings,
-  setup, security, limitations, and build/verification instructions.
-- Added `docs/DEVICE_TEST.md` checklist (all runtime checks marked NOT TESTED).
+- Require configured signing secrets and verify the release APK before publishing.
+- Add APK metadata and packaging checks to the build workflows.
+- Document the v1.2.1 signing-certificate upgrade incompatibility.
 
-## [1.2.1] - 2026-12-21 — Quality & security audit
+### Verification
+- Automated tests and build checks are available in GitHub Actions.
+- Runtime behavior in LSPosed-compatible frameworks remains device-dependent and is not considered verified until the checklist in [docs/DEVICE_TEST.md](docs/DEVICE_TEST.md) is completed.
+
+## [1.2.1] — 2026-12-21
+
 ### Added
-- JVM unit tests (Randomizer Luhn/MAC/UA, ConsistencyGuard, SpoofConfig JSON)
-- Improved CI: tests + lint on main/PR/tags, APK + lint-report artifacts
-- Shared screen title/subtitle helpers for consistent fragment headers
-### Security
-- Widget internal randomize action removed from exported intent-filter;
-  receiver sender check was intended to block foreign apps (flawed; replaced by a
-  non-exported receiver in 1.2.2)
-- QUERY_ALL_PACKAGES documented with narrow lint suppression
-- Removed dead foregroundServiceType config from FloatingButtonService
-### Fixed
-- Retry-safe hook registration; profile resolved before package marked ready
-- Widevine unique ID hooked on both byte-array and string overloads
-- Realistic 4-part Chrome WebView UA build number
-- DiffUtil-based adapter updates (regressed config/scope rebinding; fixed in 1.2.2)
+- Initial JVM unit-test coverage for identifier generation and profile consistency.
+- GitHub Actions build and lint workflow.
+- Additional device presets and identity fields.
+
 ### Changed
-- Application ID renamed to io.github.likith007.opendevicemask
-  (fresh install required for existing users)
-- Note: packaging libxposed service as `compileOnly` in this cycle broke modern
-  RemotePreferences delivery; fixed in 1.2.2.
+- Renamed the application ID to `io.github.likith007.opendevicemask`. Existing installations using the previous application ID require a fresh install.
 
-## [1.2.0] - 2026-12-20 — Royal Edition
+## [1.2.0] — 2026-12-20
+
 ### Added
-- 10 Royal & Signature themes + Pure Black OLED toggle
-- Canvas ConsistencyGaugeView, SpringAnimation press physics, Combo Templates, Identity History
-- LruCache app icons, scope-gap banner, 4x1 MaskWidgetProvider
-- GitHub Actions CI workflow (.github/workflows/android.yml)
-### Fixed
-- HapticFeedbackConstants.CONFIRM API 26-29 guard and ConfigStore.syncOnServiceBind overload
+- Royal theme collection and Pure Black OLED option.
+- Identity history, combination templates and home-screen widget.
+- Improved app-list rendering and scope guidance.
 
-## [1.1.0] - 2026-12-20
-- 78 device presets, 24 country presets, SECURITY_PATCH/device_name/NetworkInterface/MediaDrm hooks, R8 keep rules
+## [1.1.0] — 2026-12-20
 
-## [1.0.0] - 2026-12-20
-- Initial release
+### Added
+- Device and country presets.
+- Additional build, network, carrier and media-DRM identity fields.
+
+## [1.0.0] — 2026-12-20
+
+- Initial release.
