@@ -1,4 +1,5 @@
 -dontwarn io.github.libxposed.annotation.**
+-dontwarn io.github.libxposed.service.**
 -dontwarn de.robv.android.xposed.**
 -adaptresourcefilecontents META-INF/xposed/java_init.list
 
@@ -12,7 +13,4 @@
 -keep class io.github.likith007.opendevicemask.core.HookBackend { *; }
 -keep class io.github.likith007.opendevicemask.core.MethodInterceptor { *; }
 -keep class io.github.likith007.opendevicemask.ui.tools.MaskWidgetProvider { *; }
--keepclassmembers enum io.github.likith007.opendevicemask.model.** {
-    public static **[] values();
-    public static ** valueOf(java.lang.String);
-}
+-keep class io.github.likith007.opendevicemask.model.** { *; }

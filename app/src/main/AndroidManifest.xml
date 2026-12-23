@@ -2,13 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Optional third-party widget-host control permission; holders may
-         broadcast ACTION_WIDGET_RANDOMIZE. Not granted to anyone by default. -->
-    <permission
-        android:name="io.github.likith007.opendevicemask.permission.CONTROL_WIDGET"
-        android:label="Control OpenDeviceMask widget"
-        android:protectionLevel="signature" />
-
     <!--
         OpenDeviceMask is an Xposed/LSPosed module distributed on GitHub, not Google
         Play. Its Apps scope manager must list ALL installed apps (AppsFragment calls
@@ -28,6 +21,9 @@
     <application
         android:name=".App"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        tools:targetApi="31"
         android:description="@string/module_description"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -81,14 +77,14 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
-            <!--
-                Internal action, not declared in an exported intent-filter:
-                onReceive() verifies every caller (see MaskWidgetProvider.onReceive).
-                Declaring it here would re-expose it to any installed app.
-            -->
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_mask_info" />
         </receiver>
+
+        <!-- Internal only: reached via the widget button's explicit PendingIntent. -->
+        <receiver
+            android:name=".ui.tools.WidgetRandomizeReceiver"
+            android:exported="false" />
     </application>
 </manifest>

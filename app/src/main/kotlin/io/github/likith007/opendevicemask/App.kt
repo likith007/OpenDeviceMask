@@ -1,5 +1,6 @@
 package io.github.likith007.opendevicemask
 
+import android.annotation.SuppressLint
 import android.app.Application
 import android.content.Context
 import android.os.Handler
@@ -56,6 +57,8 @@ class App : Application() {
     }
 
     companion object {
+        // Device-protected storage context derived from the Application: process-lifetime, not a leak.
+        @SuppressLint("StaticFieldLeak")
         @Volatile
         lateinit var deviceContext: Context
             private set

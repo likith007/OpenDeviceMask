@@ -6,20 +6,47 @@ on:
       - 'v*'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      packages: read
-
-    defaults:
-      run:
-        working-directory: ./app
-
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Require a tag ref
+        if: ${{ github.ref_type != 'tag' }}
+        run: |
+          echo "::error::Releases must be built from a version tag (v*), not '${GITHUB_REF_NAME}'."
+          exit 1
+
+      - name: Require release signing secrets
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          missing=0
+          for name in SIGNING_KEYSTORE_BASE64 SIGNING_KEY_ALIAS SIGNING_STORE_PASSWORD SIGNING_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required release signing secret: $name"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "::error::Refusing to build or publish an unsigned/wrongly-signed release. Configure all v1.2.2 release signing secrets first."
+            exit 1
+          fi
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -30,65 +57,78 @@ jobs:
       - name: Set up Gradle caching
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew scripts/verify_apk.py
 
-      - name: Run tests and lint
-        run: ./gradlew test lint assembleRelease
-
-      - name: Decode Base64 signing secrets
+      - name: Decode signing keystore outside the repository
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
-          if [ -n "$SIGNING_KEYSTORE_BASE64" ]; then
-            echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > signing.keystore
-            echo "Keystore decoded successfully"
-          else
-            echo "No signing secrets provided - will use unsigned APK"
+          umask 077
+          SIGNING_DIR="$RUNNER_TEMP/signing"
+          mkdir -p "$SIGNING_DIR"
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$SIGNING_DIR/openmask-release.p12"
+          if ! keytool -list -keystore "$SIGNING_DIR/openmask-release.p12" \
+              -storepass:env SIGNING_STORE_PASSWORD -alias "$SIGNING_KEY_ALIAS" > /dev/null; then
+            echo "::error::Keystore could not be opened with the configured alias/password."
+            exit 1
           fi
+          echo "SIGNING_KEYSTORE_PATH=$SIGNING_DIR/openmask-release.p12" >> "$GITHUB_ENV"
 
-      - name: Assemble Release APK with signing
+      - name: Run tests and lint, build signed release APK
         env:
-          KEYSTORE_PATH: ./signing.keystore
-        run: |
-          if [ -n "$KEYSTORE_PATH" ] && [ -f "$KEYSTORE_PATH" ]; then
-            ./gradlew assembleRelease -PsigningKeystore=$KEYSTORE_PATH -PkeyAlias=$SIGNING_KEY_ALIAS -PstorePassword=$SIGNING_STORE_PASSWORD -PkeyPassword=$SIGNING_KEY_PASSWORD
-          else
-            ./gradlew assembleRelease
-          fi
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: ./gradlew testDebugUnitTest lintDebug assembleRelease --no-daemon --stacktrace
 
-      - name: Upload Release APK
+      - name: Verify signed APK, metadata, and expected certificate
+        env:
+          EXPECTED_CERT_SHA256: "f748df9d40a642ae78011a61ad94908e91589ca7c108a3d669ffa476d675e909"
+        run: |
+          APK=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "::error::No release APK was produced."
+            exit 1
+          fi
+          VERSION_NAME=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          VERSION_CODE=$(sed -n 's/.*versionCode = \([0-9]*\)/\1/p' app/build.gradle.kts)
+          if [ "v$VERSION_NAME" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match app versionName $VERSION_NAME."
+            exit 1
+          fi
+          python3 scripts/verify_apk.py "$APK" \
+            --package io.github.likith007.opendevicemask \
+            --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" \
+            --require-cert "$EXPECTED_CERT_SHA256"
+          OUT="OpenDeviceMask-${GITHUB_REF_NAME}-release-signed.apk"
+          cp "$APK" "$OUT"
+          ls -l "$OUT"
+          sha256sum "$OUT"
+
+      - name: Publish signed GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: "Release ${{ github.ref_name }}"
+          name: "OpenDeviceMask ${{ github.ref_name }}"
           body: |
-            ### What's Changed
-            Auto-generated release for tag **${{ github.ref_name }}**.
-            
-            ### Changes
-            This release was generated automatically from the **main** branch.
-            
-            ### Files
-            - `OpenDeviceMask-${{ github.ref_name }}-release.apk`
-          files: app/build/outputs/apk/release/app-release-unsigned.apk
-        if: env.KEYSTORE_PATH != '' && [ -f "$KEYSTORE_PATH" ]
-        
-      - name: Upload Unsigned Release APK (fallback)
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          name: "Release ${{ github.ref_name }} (unsigned)"
-          body: |
-            ### What's Changed
-            Auto-generated release for tag **${{ github.ref_name }}**.
-            
-            ### Changes
-            This release was generated automatically from the **main** branch. Signing secrets not configured - APK is unsigned.
-            
-            ### Files
-            - `OpenDeviceMask-${{ github.ref_name }}-release.apk`
-        if: env.KEYSTORE_PATH == '' || ! [ -f "$KEYSTORE_PATH" ]
+            Signed release APK for **${{ github.ref_name }}**, built from tag `${{ github.ref_name }}`.
+
+            - Package: `io.github.likith007.opendevicemask`
+            - **Upgrade warning:** v1.2.2 uses a new signing certificate. It cannot update an installation signed with the v1.2.1 certificate. Back up or export any app data you need, uninstall the older version, then install v1.2.2.
+            - Verified with APK Signature Scheme v2 against the expected v1.2.2 release signing certificate SHA-256 `F7:48:DF:9D:40:A6:42:AE:78:01:1A:61:AD:94:90:8E:91:58:9C:A7:C1:08:A3:D6:69:FF:A4:76:D6:75:E9:09`
+            - `resources.arsc` is stored uncompressed and 4-byte aligned
+            - Xposed metadata and entrypoint classes verified before upload
+          files: OpenDeviceMask-${{ github.ref_name }}-release-signed.apk
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: false
+
+      - name: Remove temporary signing material
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/signing/openmask-release.p12"
+          rmdir "$RUNNER_TEMP/signing" 2>/dev/null || true

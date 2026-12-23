@@ -7,43 +7,70 @@ on:
     branches: [ main ]
     tags:
       - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew scripts/verify_apk.py
+
       - name: Unit tests
-        run: ./gradlew testDebugUnitTest
+        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
 
       - name: Lint
-        run: ./gradlew lintDebug
+        run: ./gradlew lintDebug --no-daemon --stacktrace
 
-      - name: Assemble debug APK
-        run: ./gradlew assembleDebug
+      - name: Assemble debug and release APKs
+        run: ./gradlew assembleDebug assembleRelease --no-daemon --stacktrace
 
-      - name: Assemble release APK
-        run: ./gradlew assembleRelease
+      # No signing secrets are available to this workflow, so the release APK here is
+      # intentionally unsigned. Official signed releases are built only by release.yml.
+      - name: Verify debug and unsigned release APKs
+        run: |
+          VERSION_NAME=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          VERSION_CODE=$(sed -n 's/.*versionCode = \([0-9]*\)/\1/p' app/build.gradle.kts)
+          python3 scripts/verify_apk.py app/build/outputs/apk/debug/app-debug.apk \
+            --package io.github.likith007.opendevicemask \
+            --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" --allow-unsigned
+          python3 scripts/verify_apk.py app/build/outputs/apk/release/app-release-unsigned.apk \
+            --package io.github.likith007.opendevicemask \
+            --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" --allow-unsigned
 
       - name: Upload APKs
-        uses: actions/upload-artifact@v4
-        with:
-          name: OpenDeviceMask-apks
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/release/*.apk
-          if-no-files-found: error
-
-      - name: Upload lint report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lint-report
-          path: app/build/reports/lint-results-*.html
-          if-no-files-found: ignore
+          name: OpenDeviceMask-apks
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: warn
+
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenDeviceMask-reports
+          path: |
+            app/build/reports/lint-results-debug.html
+            app/build/reports/lint-results-debug.txt
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/
+          if-no-files-found: warn

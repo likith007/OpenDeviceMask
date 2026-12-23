@@ -57,6 +57,7 @@ object ConfigStore {
     private const val PREFS_LOGS = "open_device_mask_logs"
     private const val KEY_LOGS_JSON = "logs_json"
     private const val KEY_HISTORY_JSON = "history_json"
+    private const val KEY_CONFIG_BACKUP = "config_last_good"
     private const val MAX_LOGS = 200
     private const val MAX_HISTORY = 5
 
@@ -86,9 +87,16 @@ object ConfigStore {
 
     fun load(context: Context): AppConfig {
         val raw = localPrefs(context).getString(KEY_CONFIG_JSON, null)
-        return parseConfig(raw) ?: AppConfig.defaultConfig()
+        parseConfig(raw)?.let { return it }
+        if (!raw.isNullOrBlank()) {
+            // Stored config exists but is unreadable: recover the last confirmed save, not defaults.
+            parseConfig(logPrefs(context).getString(KEY_CONFIG_BACKUP, null))?.let { return it }
+        }
+        return AppConfig.defaultConfig()
     }
 
+    // commit() is intentional: its result decides whether success is reported to the user.
+    @SuppressLint("ApplySharedPref")
     fun save(context: Context, config: AppConfig): SaveResult {
         val stamped = config.copy(updatedAt = System.currentTimeMillis())
         val json = stamped.toJson().toString()
@@ -98,6 +106,14 @@ object ConfigStore {
             localPrefs(context).edit().putString(KEY_CONFIG_JSON, json).commit()
         } catch (_: Throwable) {
             false
+        }
+
+        if (localOk) {
+            try {
+                logPrefs(context).edit().putString(KEY_CONFIG_BACKUP, json).apply()
+            } catch (_: Throwable) {
+                // Backup is best-effort
+            }
         }
 
         var remoteSynced = false
@@ -120,7 +136,7 @@ object ConfigStore {
 
         val msg = when {
             !localOk -> "Failed to write local config"
-            remoteSynced -> "Saved & synced to Xposed RemotePreferences"
+            remoteSynced -> "Saved; sent to Xposed RemotePreferences (delivery not confirmed)"
             svc != null -> "Saved locally (RemotePreferences sync failed)"
             else -> "Saved locally (connect LSPosed/Vector to sync)"
         }
@@ -130,22 +146,33 @@ object ConfigStore {
     fun syncOnServiceBind(context: Context, service: io.github.libxposed.service.XposedService? = App.xposedService) {
         val svc = service ?: App.xposedService ?: return
         val raw = localPrefs(context).getString(KEY_CONFIG_JSON, null) ?: return
+        // Never publish a corrupt stored blob to target processes; use the backup if needed.
+        val validRaw = if (parseConfig(raw) != null) raw
+        else logPrefs(context).getString(KEY_CONFIG_BACKUP, null)?.takeIf { parseConfig(it) != null } ?: return
         try {
-            svc.getRemotePreferences(PREFS_NAME).edit().putString(KEY_CONFIG_JSON, raw).apply()
+            svc.getRemotePreferences(PREFS_NAME).edit().putString(KEY_CONFIG_JSON, validRaw).apply()
         } catch (_: Throwable) {}
     }
 
     fun exportJson(context: Context): String = load(context).toJson().toString(2)
 
-    fun importJson(context: Context, raw: String): Result<AppConfig> = runCatching {
-        val parsed = AppConfig.fromJson(JSONObject(raw))
-        save(context, parsed)
-        parsed
+    fun importJson(context: Context, raw: String): Result<AppConfig> {
+        val outcome = ConfigValidator.validate(raw)
+        if (outcome is ConfigValidator.ImportOutcome.Rejected) {
+            return Result.failure(IllegalArgumentException(outcome.reason))
+        }
+        val accepted = outcome as ConfigValidator.ImportOutcome.Accepted
+        val saved = save(context, accepted.config)
+        return if (saved.localOk) Result.success(accepted.config)
+        else Result.failure(IllegalStateException(saved.message))
     }
 
-    fun previewImport(raw: String): Result<AppConfig> = runCatching {
-        AppConfig.fromJson(JSONObject(raw))
-    }
+    fun previewImport(raw: String): Result<AppConfig> =
+        when (val outcome = ConfigValidator.validate(raw)) {
+            is ConfigValidator.ImportOutcome.Accepted -> Result.success(outcome.config)
+            is ConfigValidator.ImportOutcome.Rejected ->
+                Result.failure(IllegalArgumentException(outcome.reason))
+        }
 
     // Identity History (last 5 snapshots)
     fun pushHistory(context: Context, label: String, profile: SpoofProfile) {

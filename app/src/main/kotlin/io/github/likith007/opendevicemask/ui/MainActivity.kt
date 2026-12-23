@@ -184,8 +184,12 @@ class MainActivity : AppCompatActivity() {
     fun saveAndApplyImmediate(transform: (AppConfig) -> AppConfig, recreateUi: Boolean = false) {
         val updated = transform(draftConfig)
         val result = ConfigStore.save(this, updated)
-        savedConfig = ConfigStore.load(this)
-        draftConfig = savedConfig
+        if (result.localOk) {
+            savedConfig = ConfigStore.load(this)
+            draftConfig = savedConfig
+        } else {
+            draftConfig = updated
+        }
         if (savedConfig.secureScreen) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         } else {
@@ -205,12 +209,14 @@ class MainActivity : AppCompatActivity() {
     fun saveDraft() {
         ConfigStore.pushHistory(this, "Saved • ${savedActiveProfile().name}", savedActiveProfile())
         val result = ConfigStore.save(this, draftConfig)
-        savedConfig = ConfigStore.load(this)
-        draftConfig = savedConfig
+        if (result.localOk) {
+            savedConfig = ConfigStore.load(this)
+            draftConfig = savedConfig
+        }
         ConfigStore.appendLog(this, if (result.localOk) "OK" else "ERROR", "OpenDeviceMask", "Save", result.message)
         updateSaveDock(animate = true)
         notifyAllTabs()
-        val msg = if (draftConfig.targetPackages.isNotEmpty()) {
+        val msg = if (result.localOk && draftConfig.targetPackages.isNotEmpty()) {
             "${result.message} • Force-stop target apps"
         } else {
             result.message
@@ -233,11 +239,22 @@ class MainActivity : AppCompatActivity() {
             })
         }
         val res = ConfigStore.save(this, nextCfg)
-        savedConfig = ConfigStore.load(this)
-        draftConfig = savedConfig
-        ConfigStore.appendLog(this, "OK", "OpenDeviceMask", "FreshIdentity", "Randomized, synced & saved (${res.message})")
+        if (res.localOk) {
+            savedConfig = ConfigStore.load(this)
+            draftConfig = savedConfig
+        }
+        ConfigStore.appendLog(
+            this, if (res.localOk) "OK" else "ERROR", "OpenDeviceMask", "FreshIdentity",
+            if (res.localOk) "Randomized and saved (${res.message})" else "Not saved: ${res.message}"
+        )
         updateSaveDock(animate = true)
         notifyAllTabs()
+        if (!res.localOk) {
+            Snackbar.make(bottomNav, "Fresh identity NOT saved: ${res.message}", Snackbar.LENGTH_LONG)
+                .setAnchorView(bottomNav)
+                .show()
+            return
+        }
         if (savedConfig.rootForceStopEnabled && savedConfig.targetPackages.isNotEmpty()) {
             forceStopAllEnabledApps()
         } else {
@@ -321,13 +338,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun replaceConfigFromImport(imported: AppConfig) {
+        ConfigStore.pushHistory(this, "Before import", savedConfig.globalProfile)
         val res = ConfigStore.save(this, imported)
-        savedConfig = ConfigStore.load(this)
-        draftConfig = savedConfig
-        activeProfileId = SpoofProfile.GLOBAL_ID
+        if (res.localOk) {
+            savedConfig = ConfigStore.load(this)
+            draftConfig = savedConfig
+            activeProfileId = SpoofProfile.GLOBAL_ID
+        }
+        ConfigStore.appendLog(
+            this, if (res.localOk) "OK" else "ERROR", "OpenDeviceMask", "Import",
+            if (res.localOk) "Imported backup (${res.message})" else "Import not saved: ${res.message}"
+        )
         updateSaveDock(animate = true)
         notifyAllTabs()
-        Snackbar.make(bottomNav, "Imported • ${res.message}", Snackbar.LENGTH_LONG)
+        val msg = if (res.localOk) "Imported \u2022 ${res.message}" else "Import NOT saved: ${res.message}"
+        Snackbar.make(bottomNav, msg, Snackbar.LENGTH_LONG)
             .setAnchorView(bottomNav)
             .show()
     }

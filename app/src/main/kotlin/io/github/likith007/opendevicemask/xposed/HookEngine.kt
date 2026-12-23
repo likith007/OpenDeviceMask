@@ -79,7 +79,7 @@ object HookEngine {
         profile: SpoofProfile,
         backend: HookBackend,
         applyEarlyBuild: Boolean = true
-    ) {
+    ): ApplyResult {
         if (applyEarlyBuild) {
             applyEarlyBuildFields(pkg, profile, backend)
         }
@@ -104,16 +104,17 @@ object HookEngine {
         runHook("SubscriptionInfo") { hookSubscriptionInfo(profile, backend) }
         runHook("EuiccManager") { hookEuicc(classLoader, profile, backend) }
         runHook("PackageManager.eSIM") { hookPackageManagerEsim(classLoader, profile, backend) }
-        runHook("WifiInfo.getMacAddress") { hookWifiMac(profile, backend) }
+        runHook("WifiInfo.getMacAddress") { hookWifiMac(classLoader, profile, backend) }
         runHook("NetworkInterface.MAC") { hookNetworkInterfaceMac(profile, backend) }
-        runHook("Settings.Secure") { hookAndroidId(profile, backend) }
-        runHook("Settings.Global") { hookDeviceName(profile, backend) }
+        runHook("Settings.Secure") { hookAndroidId(classLoader, profile, backend) }
+        runHook("Settings.Global") { hookDeviceName(classLoader, profile, backend) }
         runHook("MediaDrm.ID") { hookMediaDrmId(profile, backend) }
         runHook("Locale") { hookLocale(profile, backend) }
         runHook("TimeZone") { hookTimeZone(profile, backend) }
         runHook("WebView.UserAgent") { hookUserAgent(profile, backend) }
 
         backend.log("INFO", pkg, "HookEngine", "Applied $ok group(s), $fail warning(s) [${backend.apiLabel}]")
+        return ApplyResult(ok, fail)
     }
 
     private fun hookBuildGetSerial(profile: SpoofProfile, backend: HookBackend): Boolean {
@@ -315,9 +316,13 @@ object HookEngine {
         return hooked
     }
 
-    private fun hookWifiMac(profile: SpoofProfile, backend: HookBackend): Boolean {
+    private fun hookWifiMac(
+        classLoader: ClassLoader,
+        profile: SpoofProfile,
+        backend: HookBackend
+    ): Boolean {
         val mac = profile.activeValue(FieldKey.WIFI_MAC) ?: return false
-        val wifiInfo = loadClass("android.net.wifi.WifiInfo", HookEngine::class.java.classLoader) ?: return false
+        val wifiInfo = loadClass("android.net.wifi.WifiInfo", classLoader) ?: return false
         val method = findMethod(wifiInfo, "getMacAddress") ?: return false
         return hookOnce(method, backend) { mac }
     }
@@ -333,18 +338,26 @@ object HookEngine {
         }
     }
 
-    private fun hookAndroidId(profile: SpoofProfile, backend: HookBackend): Boolean {
+    private fun hookAndroidId(
+        classLoader: ClassLoader,
+        profile: SpoofProfile,
+        backend: HookBackend
+    ): Boolean {
         val androidId = profile.activeValue(FieldKey.ANDROID_ID) ?: return false
-        val secure = loadClass("android.provider.Settings\$Secure", HookEngine::class.java.classLoader) ?: return false
+        val secure = loadClass("android.provider.Settings\$Secure", classLoader) ?: return false
         val method = findMethod(secure, "getString", ContentResolver::class.java, String::class.java) ?: return false
         return hookOnce(method, backend) { call ->
             if (call.args.getOrNull(1) == "android_id") androidId else call.proceed()
         }
     }
 
-    private fun hookDeviceName(profile: SpoofProfile, backend: HookBackend): Boolean {
+    private fun hookDeviceName(
+        classLoader: ClassLoader,
+        profile: SpoofProfile,
+        backend: HookBackend
+    ): Boolean {
         val deviceName = profile.activeValue(FieldKey.DEVICE_NAME) ?: return false
-        val global = loadClass("android.provider.Settings\$Global", HookEngine::class.java.classLoader) ?: return false
+        val global = loadClass("android.provider.Settings\$Global", classLoader) ?: return false
         val method = findMethod(global, "getString", ContentResolver::class.java, String::class.java) ?: return false
         return hookOnce(method, backend) { call ->
             val key = call.args.getOrNull(1) as? String
@@ -445,15 +458,15 @@ object HookEngine {
     ): Boolean {
         val sig = "${method.declaringClass.name}#${method.name}(${method.parameterTypes.joinToString(",") { it.name }})"
         if (!hookedSignatures.add(sig)) return false
-        return try {
+        try {
             backend.hookMethod(method, interceptor)
-            true
         } catch (t: Throwable) {
             // Registration failed: allow a later retry of the same method
             // instead of leaving it permanently marked as hooked.
             hookedSignatures.remove(sig)
-            false
+            throw t
         }
+        return true
     }
 
     private fun setStaticStringField(clazz: Class<*>, name: String, value: String): Boolean {

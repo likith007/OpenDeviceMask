@@ -9,14 +9,16 @@ import io.github.likith007.opendevicemask.core.ConfigStore
 import io.github.likith007.opendevicemask.core.HookBackend
 import io.github.likith007.opendevicemask.core.HookCall
 import io.github.likith007.opendevicemask.core.MethodInterceptor
-import io.github.likith007.opendevicemask.model.SpoofProfile
 import java.lang.reflect.Executable
 import java.lang.reflect.Member
 import java.util.concurrent.ConcurrentHashMap
 
 class ModuleMain : XposedModule() {
 
+    /** Packages whose early Build.* fields were applied successfully. */
     private val loadedPackages = ConcurrentHashMap.newKeySet<String>()
+
+    /** Packages whose hooks installed with zero failures. Set only AFTER success. */
     private val readyPackages = ConcurrentHashMap.newKeySet<String>()
 
     private val backend = object : HookBackend {
@@ -26,13 +28,23 @@ class ModuleMain : XposedModule() {
             val executable = member as? Executable ?: return
             hook(executable).intercept(XposedInterface.Hooker { chain ->
                 val argsArray = chain.args.toTypedArray()
+                var proceeded = false
                 val call = object : HookCall {
                     override val thisObject: Any? get() = chain.thisObject
                     override val args: Array<Any?> get() = argsArray
-                    override fun proceed(newArgs: Array<Any?>): Any? =
-                        if (newArgs === argsArray) chain.proceed() else chain.proceed(newArgs)
+                    override fun proceed(newArgs: Array<Any?>): Any? {
+                        proceeded = true
+                        return if (newArgs === argsArray) chain.proceed() else chain.proceed(newArgs)
+                    }
                 }
-                interceptor.intercept(call)
+                try {
+                    interceptor.intercept(call)
+                } catch (t: Throwable) {
+                    if (proceeded) throw t
+                    // A bug in our own value provider must not crash or alter the original app call.
+                    log("WARN", "hook", executable.name, "${t.javaClass.simpleName}: ${t.message}")
+                    chain.proceed()
+                }
             })
         }
 
@@ -54,11 +66,11 @@ class ModuleMain : XposedModule() {
     override fun onPackageLoaded(param: XposedModuleInterface.PackageLoadedParam) {
         val pkg = param.packageName
         if (pkg == BuildConfig.APPLICATION_ID) return
-        val profile = resolveProfile(pkg) ?: return
+        if (loadedPackages.contains(pkg)) return
+        val lookup = lookup(pkg) as? ProfileLookup.Found ?: return
         try {
-            if (loadedPackages.add(pkg)) {
-                HookEngine.applyEarlyBuildFields(pkg, profile, backend)
-            }
+            HookEngine.applyEarlyBuildFields(pkg, lookup.profile, backend)
+            loadedPackages.add(pkg)
         } catch (t: Throwable) {
             backend.log("WARN", pkg, "onPackageLoaded", "${t.javaClass.simpleName}: ${t.message}")
         }
@@ -68,25 +80,40 @@ class ModuleMain : XposedModule() {
         val pkg = param.packageName
         if (pkg == BuildConfig.APPLICATION_ID) return
         // Only claim the package once a profile was resolved AND hooks were
-        // attempted, so a transient config/prefs failure can be retried on a
-        // later callback instead of skipping spoofing for this process forever.
+        // attempted; failed groups stay retryable on a later callback.
         if (readyPackages.contains(pkg)) return
-        val profile = resolveProfile(pkg) ?: return
+        val lookup = lookup(pkg) as? ProfileLookup.Found ?: return
         val needEarly = !loadedPackages.contains(pkg)
-        readyPackages.add(pkg)
-        HookEngine.applyAll(pkg, param.classLoader, profile, backend, applyEarlyBuild = needEarly)
+        val result = try {
+            HookEngine.applyAll(
+                pkg, param.classLoader, lookup.profile, backend, applyEarlyBuild = needEarly
+            )
+        } catch (t: Throwable) {
+            backend.log("WARN", pkg, "onPackageReady", "${t.javaClass.simpleName}: ${t.message}")
+            return
+        }
+        if (result.isClean) {
+            readyPackages.add(pkg)
+            loadedPackages.add(pkg)
+        } else {
+            backend.log(
+                "WARN", pkg, "onPackageReady",
+                "${result.failed} hook group(s) failed; package stays retryable"
+            )
+        }
     }
 
-    private fun resolveProfile(pkg: String): SpoofProfile? {
-        return try {
+    private fun lookup(pkg: String): ProfileLookup {
+        val result = try {
             val prefs = getRemotePreferences(ConfigStore.PREFS_NAME)
-            val raw = prefs.getString(ConfigStore.KEY_CONFIG_JSON, null)
-            val config = ConfigStore.parseConfig(raw) ?: return null
-            config.resolveProfileForPackage(pkg)
+            resolveProfileLookup(prefs.getString(ConfigStore.KEY_CONFIG_JSON, null), pkg)
         } catch (t: Throwable) {
-            backend.log("WARN", pkg, "RemotePrefs", "${t.javaClass.simpleName}: ${t.message}")
-            null
+            ProfileLookup.Unavailable("${t.javaClass.simpleName}: ${t.message}")
         }
+        if (result is ProfileLookup.Unavailable) {
+            backend.log("WARN", pkg, "Config", "unavailable (${result.reason}); will retry on next callback")
+        }
+        return result
     }
 
     companion object {
