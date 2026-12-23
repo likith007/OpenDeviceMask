@@ -1,9 +1,9 @@
 # Device / emulator verification checklist
 
-**Current status for v1.2.2: NOT TESTED.** No physical Android device or working emulator
-was available in the environment used to prepare this branch. The checks below still
-need to be performed on a rooted device with an installed LSPosed-compatible framework
-(modern libxposed API 101 and legacy API 82 where applicable).
+**Current status for v1.2.2: NOT TESTED.** Automated build/signature checks do not
+replace runtime verification. The checks below still need to be performed on a rooted
+device with an installed LSPosed-compatible framework (modern libxposed API 101 and
+legacy API 82 where applicable).
 
 | Check | Status |
 |---|---|
@@ -21,8 +21,10 @@ need to be performed on a rooted device with an installed LSPosed-compatible fra
 
 ## Manual smoke test outline
 
-1. Build a release signed with the original release key (see README) and verify it with
-   `scripts/verify_apk.py --require-cert ...`.
+1. Download the signed v1.2.2 APK from the
+   [GitHub Releases page](https://github.com/likith007/OpenDeviceMask/releases).
+   Verify its package/version and signer certificate before installing. The expected
+   certificate SHA-256 is `f748df9d40a642ae78011a61ad94908e91589ca7c108a3d669ffa476d675e909`.
 2. Install via `adb install -r OpenDeviceMask-v1.2.2-release-signed.apk`.
 3. Enable module in framework manager, set scope to a disposable target app, select the
    same target in the Apps tab, save, force-stop, relaunch target, and compare values
