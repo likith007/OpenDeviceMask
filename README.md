@@ -8,7 +8,7 @@ Open-source Android **Xposed/LSPosed module** that presents a chosen device iden
 
 Source for v1.2.2 (versionCode **5**, package `io.github.likith007.opendevicemask`) is prepared and verified by JVM tests, lint, and unsigned release builds. **No official v1.2.2 APK has been published yet.**
 
-**Signing blocker:** publishing the official release requires the original upstream signing key (`/root/OpenDeviceMask-keystore/openmask-release.jks`, alias `openmask`, certificate SHA-256 `56:AC:65:B5:A6:F4:2E:EF:09:E0:7C:EE:24:9F:50:33:58:49:49:DE:2C:5D:BD:35:96:95:93:95:AD:06:5D:13`). That keystore is not available in the build environment. No replacement key was generated and no unsigned or wrongly-signed APK was published. The signed release workflow is configured to fail closed unless it can verify that exact certificate.
+**Signing blocker:** publishing the official release requires the original upstream signing key (`/root/OpenDeviceMask-keystore/openmask-release.jks`, alias `openmask`, certificate SHA-256 `56:AC:65:B5:A6:F4:2E:EF:09:E0:7C:EE:24:9F:50:33:58:49:49:DE:2C:5D:BD:35:96:95:93:95:AD:06:5D:13`). That keystore is not available in the build environment. No replacement key was generated and no unsigned or wrongly-signed APK was published. Hardened fail-closed release/CI workflows are prepared locally but are not yet applied on the remote branch (the current OAuth token lacks `workflow` scope); the existing remote release workflow still contains an unsigned fallback and must not be used.
 
 ### Do not install the v1.2.1 assets
 

@@ -10,8 +10,8 @@
   no unsigned or wrongly-signed APK was published.
 - Added JVM unit tests (52 tests total now including release metadata guards),
   ran `testDebugUnitTest`, `lintDebug`, `assembleDebug`, `assembleRelease`
-  locally; repeatable CI workflow added. Physical-device/emulator runtime
-  verification is **NOT TESTED** (unavailable in environment).
+  locally, and the existing Android CI workflow passed on PR #1. Physical-device/
+  emulator runtime verification is **NOT TESTED** (unavailable in environment).
 
 ### Fixed
 - **Modern libxposed config delivery restored**: `io.github.libxposed:service:101.0.0`
@@ -41,12 +41,17 @@
   previous `minifyReleaseWithR8` missing-class failure.
 
 ### Changed
-- Release workflow rewritten: runs from repo root, requires tag + all signing secrets,
-  decodes keystore outside the repo, uses env-based signing, verifies the APK with the
-  original certificate SHA-256 and metadata/packaging checks, and **fails closed**
-  (never publishes unsigned fallback builds).
-- Android CI workflow runs unit tests, lint, debug + unsigned release builds, verifies
-  both APKs with `scripts/verify_apk.py`, and uploads APKs/reports.
+- Hardened Release workflow prepared locally: runs from repo root, requires tag + all
+  signing secrets, decodes keystore outside the repo, uses env-based signing, verifies
+  the APK with the original certificate SHA-256 and metadata/packaging checks, and
+  **fails closed** (never publishes unsigned fallback builds).
+- Hardened Android CI workflow prepared locally: runs unit tests, lint, debug +
+  unsigned release builds, verifies both APKs with `scripts/verify_apk.py`, and
+  uploads APKs/reports.
+  Both workflow files are preserved on local branch `local/v1.2.2-with-workflows`
+  (commit `cc6c19e`) but are not yet on the remote branch because the current OAuth
+  token lacks `workflow` scope. The existing remote release workflow still has an
+  unsigned fallback and must not be used until the hardened workflow is pushed.
 - README rewritten for v1.2.2 with accurate release status, v1.2.1 asset warnings,
   setup, security, limitations, and build/verification instructions.
 - Added `docs/DEVICE_TEST.md` checklist (all runtime checks marked NOT TESTED).
