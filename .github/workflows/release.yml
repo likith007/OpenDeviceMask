@@ -44,7 +44,7 @@ jobs:
             fi
           done
           if [ "$missing" -ne 0 ]; then
-            echo "::error::Refusing to build or publish an unsigned/wrongly-signed release. Configure the original release signing secrets first."
+            echo "::error::Refusing to build or publish an unsigned/wrongly-signed release. Configure all v1.2.2 release signing secrets first."
             exit 1
           fi
 
@@ -70,13 +70,13 @@ jobs:
           umask 077
           SIGNING_DIR="$RUNNER_TEMP/signing"
           mkdir -p "$SIGNING_DIR"
-          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$SIGNING_DIR/openmask-release.jks"
-          if ! keytool -list -keystore "$SIGNING_DIR/openmask-release.jks" \
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$SIGNING_DIR/openmask-release.p12"
+          if ! keytool -list -keystore "$SIGNING_DIR/openmask-release.p12" \
               -storepass:env SIGNING_STORE_PASSWORD -alias "$SIGNING_KEY_ALIAS" > /dev/null; then
             echo "::error::Keystore could not be opened with the configured alias/password."
             exit 1
           fi
-          echo "SIGNING_KEYSTORE_PATH=$SIGNING_DIR/openmask-release.jks" >> "$GITHUB_ENV"
+          echo "SIGNING_KEYSTORE_PATH=$SIGNING_DIR/openmask-release.p12" >> "$GITHUB_ENV"
 
       - name: Run tests and lint, build signed release APK
         env:
@@ -85,9 +85,9 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: ./gradlew testDebugUnitTest lintDebug assembleRelease --no-daemon --stacktrace
 
-      - name: Verify signed APK, metadata, and original certificate
+      - name: Verify signed APK, metadata, and expected certificate
         env:
-          EXPECTED_CERT_SHA256: "56ac65b5a6f42eef09e07cee249f5033584949de2c5dbd3596959395ad065d13"
+          EXPECTED_CERT_SHA256: "f748df9d40a642ae78011a61ad94908e91589ca7c108a3d669ffa476d675e909"
         run: |
           APK=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)
           if [ -z "$APK" ]; then
@@ -118,7 +118,8 @@ jobs:
             Signed release APK for **${{ github.ref_name }}**, built from tag `${{ github.ref_name }}`.
 
             - Package: `io.github.likith007.opendevicemask`
-            - Verified with APK Signature Scheme v2 against the original release certificate SHA-256 `56:AC:65:B5:A6:F4:2E:EF:09:E0:7C:EE:24:9F:50:33:58:49:49:DE:2C:5D:BD:35:96:95:93:95:AD:06:5D:13`
+            - **Upgrade warning:** v1.2.2 uses a new signing certificate. It cannot update an installation signed with the v1.2.1 certificate. Back up or export any app data you need, uninstall the older version, then install v1.2.2.
+            - Verified with APK Signature Scheme v2 against the expected v1.2.2 release signing certificate SHA-256 `F7:48:DF:9D:40:A6:42:AE:78:01:1A:61:AD:94:90:8E:91:58:9C:A7:C1:08:A3:D6:69:FF:A4:76:D6:75:E9:09`
             - `resources.arsc` is stored uncompressed and 4-byte aligned
             - Xposed metadata and entrypoint classes verified before upload
           files: OpenDeviceMask-${{ github.ref_name }}-release-signed.apk
@@ -129,5 +130,5 @@ jobs:
       - name: Remove temporary signing material
         if: always()
         run: |
-          rm -f "$RUNNER_TEMP/signing/openmask-release.jks"
+          rm -f "$RUNNER_TEMP/signing/openmask-release.p12"
           rmdir "$RUNNER_TEMP/signing" 2>/dev/null || true

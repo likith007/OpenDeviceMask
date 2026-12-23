@@ -50,6 +50,7 @@ android {
 
     signingConfigs {
         create("release") {
+            storeType = "PKCS12"
             if (hasReleaseSigning) {
                 storeFile = rootProject.file(releaseStorePath!!)
                 storePassword = releaseStorePassword

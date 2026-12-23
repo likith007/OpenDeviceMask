@@ -168,7 +168,7 @@ def main():
         verified = run([apksigner, "verify", "--verbose", "--print-certs", args.apk])
         if verified.returncode != 0:
             fail(f"APK signature verification failed:\n{verified.stdout}")
-        digests = re.findall(r"Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F:]+)", verified.stdout)
+        digests = re.findall(r"(?:Signer #\d+|V2 Signer): certificate SHA-256 digest: ([0-9a-fA-F:]+)", verified.stdout)
         if not digests:
             fail("apksigner did not report a signer certificate digest")
         expected = args.require_cert.replace(":", "").lower()
